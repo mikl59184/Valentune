@@ -1,5 +1,5 @@
 // Jeu disponible hors connexion : le code se met à jour dès qu'il y a du réseau, les sons restent en mémoire dès qu'un morceau a été joué une fois
-const CODE='valentune-3',SONS='valentune-sons-1',F=['./','index.html','donnees.js','fond.js','son.js','jeu.js','menus.js','manifest.webmanifest','fonts/unbounded.woff2','fonts/outfit.woff2','fonts/titre.woff2','icons/icon-180.png','icons/icon-192.png'],D=['audio/piano.mp3','audio/elise.mp3','audio/elise.json'];
+const CODE='valentune-4',SONS='valentune-sons-1',F=['./','index.html','donnees.js','fond.js','son.js','danse.js','jeu.js','menus.js','manifest.webmanifest','fonts/unbounded.woff2','fonts/outfit.woff2','fonts/titre.woff2','icons/icon-180.png','icons/icon-192.png'],D=['audio/piano.mp3','audio/elise.mp3','audio/elise.json'];
 const range=(n,r,x)=>{const c=x.clone();return caches.open(n).then(k=>k.put(r,c)).catch(()=>{})};
 self.addEventListener('install',e=>e.waitUntil((async()=>{await(await caches.open(CODE)).addAll(F.map(u=>new Request(u,{cache:'reload'})));
  // les sons déjà téléchargés par une version précédente sont gardés

@@ -36,7 +36,7 @@
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--nuit);overscroll-behavior:none;touch-action:none}
 body{position:fixed;inset:0;color:#fff;font:500 16px/1.4 Outfit,system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#voile{position:fixed;inset:0;opacity:0;pointer-events:none}#danse{opacity:0;pointer-events:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 svg.i{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -176,7 +176,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 .feuille .sec{background:#efe6ff;color:#4a14b8}
 .reg{display:grid;gap:6px;font-weight:650}.reg small{font-weight:500;font-size:15px;color:#5a4a86}
 .reg input[type=range]{width:100%;height:34px;accent-color:#6a1fe0;touch-action:pan-x}
-.langue{display:grid;grid-template-columns:1fr 1fr;gap:8px}.langue button{min-height:58px;border-radius:15px;background:#ece4ff;color:#4b2a9c;font-weight:800;font-size:17px;display:grid;place-content:center;line-height:1.25}.langue button small{font-weight:500;font-size:14.5px;color:inherit}.langue button[aria-pressed=true]{background:linear-gradient(#8a3cff,#d42fd0);color:#fff;box-shadow:0 0 18px #b43cff80}
+.feuille>div>*{flex-shrink:0}.langue{display:grid;grid-template-columns:1fr 1fr;gap:8px}.langue button{min-height:58px;border-radius:15px;background:#ece4ff;color:#4b2a9c;font-weight:800;font-size:17px;display:grid;place-content:center;line-height:1.25}.langue button small{font-weight:500;font-size:14.5px;color:inherit}.langue button[aria-pressed=true]{background:linear-gradient(#8a3cff,#d42fd0);color:#fff;box-shadow:0 0 18px #b43cff80}
 .bascule{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;min-height:46px;width:100%}
 .bascule u,.det u{flex:none;width:56px;height:33px;border-radius:20px;background:#cdbff0;position:relative;transition:background .2s}
 .det u{background:#ffffff3d}
@@ -190,6 +190,8 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 </head>
 <body>
 <canvas id="fond" aria-hidden="true"></canvas>
+<div id="voile" aria-hidden="true"></div>
+<canvas id="danse" aria-hidden="true"></canvas>
 <canvas id="jeu" aria-label="Zone de jeu à quatre colonnes"></canvas>
 <div id="logo" class="allume" aria-label="Valentune" role="img"></div>
 
@@ -251,6 +253,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
   <h2>Réglages</h2>
   <label class="reg" for="deca"><span>Décalage des tuiles : <span id="vDeca">0 ms</span></span><input type="range" id="deca" min="-200" max="300" step="10" value="0"><small>À monter si tu joues avec un casque Bluetooth et que les tuiles arrivent avant la musique.</small></label>
   <div class="reg"><span>Mots pendant le jeu</span><div class="langue"><button data-mots="en">Perfect !<small>Anglais</small></button><button data-mots="fr">Parfait !<small>Français</small></button></div></div>
+  <button class="bascule" id="danser" aria-pressed="true"><span class="reg"><span>Danseuse et public</span><small>Derrière le plateau, en rythme.</small></span><u></u></button>
   <button class="bascule" id="doux" aria-pressed="false"><span class="reg"><span>Lumières douces</span><small>Moins de flashs à l'écran.</small></span><u></u></button>
   <button class="bascule" id="vib" aria-pressed="true"><span class="reg"><span>Vibrations</span><small>Une petite secousse à chaque tuile.</small></span><u></u></button>
   <button class="bascule" id="tout" aria-pressed="false"><span class="reg"><span>Ouvrir tous les morceaux</span><small>Sans attendre de gagner les étoiles.</small></span><u></u></button>
@@ -261,6 +264,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 <script src="donnees.js"></script>
 <script src="fond.js"></script>
 <script src="son.js"></script>
+<script src="danse.js"></script>
 <script src="jeu.js"></script>
 <script src="menus.js"></script>
 </body>

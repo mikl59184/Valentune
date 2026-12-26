@@ -6,7 +6,7 @@ const appli=navigator.standalone===true||matchMedia('(display-mode: standalone)'
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 
 /* ---------- sauvegarde : la première version (un seul morceau) est reprise telle quelle ---------- */
-const CLE='valentune.v2'; const NEUVE={n:1,doux:false,deca:0,vib:true,tout:false,detente:false,best:{},st:{tuiles:0,parf:0,parties:0,serie:0,sans:0,prec:0,temps:0},xp:0,succes:{},defis:{},jour:{d:'',fait:'',suite:0,max:0},inf:{s:0,t:0},peau:'turquoise',dernier:'elise',vus:{},mots:'en'};const te=()=>TERMES[S.mots]||TERMES.en,lisible=t=>t.replace('« Parfait »',`« ${te().p} »`).replace('« Bien »',`« ${te().b} »`);
+const CLE='valentune.v2'; const NEUVE={n:1,doux:false,deca:0,vib:true,tout:false,detente:false,best:{},st:{tuiles:0,parf:0,parties:0,serie:0,sans:0,prec:0,temps:0},xp:0,succes:{},defis:{},jour:{d:'',fait:'',suite:0,max:0},inf:{s:0,t:0},peau:'turquoise',dernier:'elise',vus:{},mots:'en',danse:true};const te=()=>TERMES[S.mots]||TERMES.en,lisible=t=>t.replace('« Parfait »',`« ${te().p} »`).replace('« Bien »',`« ${te().b} »`);
 let S=JSON.parse(JSON.stringify(NEUVE));
 try{ const t=localStorage.getItem(CLE), v=localStorage.getItem('valentune.v1');
  if(t){const x=JSON.parse(t);S={...S,...x,st:{...S.st,...x.st},jour:{...S.jour,...x.jour},inf:{...S.inf,...x.inf}}}
@@ -21,7 +21,7 @@ const sonde=document.createElement('div');sonde.style.cssText='position:fixed;vi
 let qual=Math.min(devicePixelRatio||1,2);
 function taille(){ W=innerWidth;H=innerHeight;R=qual;cv.width=Math.round(W*R);cv.height=Math.round(H*R);Fond.taille(W,H);
  const c=getComputedStyle(sonde);ST=parseFloat(c.paddingTop)||0;SB=parseFloat(c.paddingBottom)||0;
- PW=Math.min(W,H*.62);PX=(W-PW)/2;LW=PW/4;LY=Math.round((H-SB)*.775);tuiles();if(window.placeLogo)placeLogo() }
+ PW=Math.min(W,H*.62);PX=(W-PW)/2;LW=PW/4;LY=Math.round((H-SB)*.775);tuiles();Danse.taille();if(window.placeLogo)placeLogo() }
 const toile=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*R);c.height=Math.ceil(h*R);const x=c.getContext('2d');x.scale(R,R);c.w=w;c.h=h;return[c,x]};
 function rr(x,a,b,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 const SP={}, PAD=22; let PEAU=[];
@@ -57,7 +57,7 @@ async function lancer(o){ // o : {m, n, mode, r, but, defi}
  try{ await Promise.all([Son.charge(o.m),Son.chargePiano()]) }catch(e){ $('cTxt').textContent='Pas de réseau. Réessaie dans un instant.'; setTimeout(()=>{$('charge').classList.remove('on');if(j===etude)accueil()},1900); return }
  if(j!==etude)return; $('charge').classList.remove('on'); Son.net();
  const r=o.r||{}; G={o,m:MOR[o.m],dif:o.n,mode:o.mode||'parcours',r,but:o.but||null,tour:0,base:r.eclair?TAUX[1]:1,taux:r.eclair?TAUX[1]:1,score:0,serie:0,maxS:0,combo:0,touches:0,parf:0,bien:0,vie:!r.seule&&o.mode!=='detente',repris:false,eto:0,cou:0,zone:'',cd:9,duree:0,credit:{t:0,p:0},fini:false,part:Son.prendre(o.m)};
- parts=[];ondes=[];pops=[];traces=[]; tuiles(); G.dec=decal();G.lent=latence()>.045; S.dernier=o.m;S.st.parties++;sauve();
+ parts=[];ondes=[];pops=[];traces=[]; tuiles(); Danse.debut(o.m); G.dec=decal();G.lent=latence()>.045; S.dernier=o.m;S.st.parties++;sauve();
  if(G.mode==='infini'){G.seg=0;G.file=o.file;segment(0,Son.ctx.currentTime+.1)} else {G.t=monte(0,1e9);va('jeu');Son.joue(0,G.taux)}
 }
 function monte(b0,b1){return G.part.charts[G.dif].filter(t=>t[0]>=b0-1e-6&&t[0]<b1-1e-6).map(([b,h,l,n])=>({b,h:Math.min(h,Math.max(0,b1-b-.3)),l:G.r.miroir?3-l:l,n,t:G.part.b2t(b),e:0,k:0}))}
@@ -135,7 +135,7 @@ function image(ms){ requestAnimationFrame(image);const dt=Math.min(.05,(ms-dern)
  else if(mode==='final'){const u=tic-G.tFin;if(Math.floor(u/.17)>G.nb&&u<2.1){G.nb++;const x=PX+PW*(.12+.76*Math.random()),y=H*(.14+.42*Math.random());ondes.push({x,y,t:0,c:['25,240,255','255,60,180','255,220,80'][G.nb%3]});eclats(x,y,30,3,1.5);if(G.nb%3===0)boum(.22,['25,240,255','255,60,180','255,220,80'][G.nb%9/3|0])}if(u>2.5)termine(true)}
  if(G&&(mode==='jeu'||mode==='bande'||mode==='final')){const v=G.part.zone(bT)[2];e=[.2,.35,.6,.78,1][v];const fr=((bT%1)+1)%1;k=bT<0||mode==='bande'?0:Math.exp(-fr*4.2)*[.2,.4,.75,.9,1][v]}
  else if(mode!=='compte'&&mode!=='pause'&&mode!=='rate'){k=.3*Math.exp(-((tic*2.1)%1)*3);e=.45}
- Fond.dessine(tic,k,e,S.doux?.35:1,dt);
+ Fond.dessine(tic,k,e,S.doux?.35:1,dt);Danse.image(dt,tic);
  g.setTransform(R,0,0,R,0,0);g.clearRect(0,0,W,H);
  if(G&&(mode==='jeu'||mode==='bande'||mode==='compte'||mode==='final'||mode==='rate'||mode==='pause'))scene(dt,k,e);
  doigts(dt);particules(dt);
@@ -195,7 +195,7 @@ function tableau(dt){const cx=PX+PW/2,a=PX+72,b=PX+PW-24,y=ST+30;
 function doigts(dt){if(!traces.length)return;g.globalCompositeOperation='lighter';for(const o of traces){o.t+=dt;const u=o.t/.22;if(u<1){g.globalAlpha=.5*(1-u);const s=LW*(.5+.5*u);im(SP.hB,o.x-s/2,o.y-s/2,s,s)}}g.globalAlpha=1;g.globalCompositeOperation='source-over';traces=traces.filter(o=>o.t<.22)}
 function particules(dt){if(!parts.length)return;g.globalCompositeOperation='lighter';for(const p of parts){p.t+=dt;p.vy+=760*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.w*dt;const u=1-p.t/p.v;if(u<=0)continue;g.globalAlpha=u;if(p.f)forme(ETO,p.x,p.y,p.s*1.1,p.c,p.r);else{g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s);g.restore()}}g.globalAlpha=1;g.globalCompositeOperation='source-over';parts=parts.filter(p=>p.t<p.v&&p.y<H+40)}
 // si l'appareil peine, on allège la finesse avant que ça saccade ; 30 images/s régulières = mode économie d'énergie, on ne touche à rien
-let cumul=0,vus=0;function mesure(d){if(mode!=='jeu'||d>200)return;cumul+=d;if(++vus<180)return;const m=cumul/vus;cumul=vus=0;if(((m>19.5&&m<31)||m>37)&&qual>1.2){qual=Math.max(1.2,qual-.4);Fond.qualite(.5);taille()}}
+let cumul=0,vus=0;function mesure(d){if(mode!=='jeu'||d>200)return;cumul+=d;if(++vus<180)return;const m=cumul/vus;cumul=vus=0;if((m>19.5&&m<31)||m>37){if(Danse.allege())return;if(qual<=1.2)return;qual=Math.max(1.2,qual-.4);Fond.qualite(.5);taille()}}
 
 /* ---------- doigts et clavier ---------- */
 const zone=x=>clamp(Math.floor((x-PX)/LW),0,3);
