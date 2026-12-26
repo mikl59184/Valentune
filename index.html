@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Valentune</title>
+<meta name="claude:search" content="Jeu de rythme façon tuiles de piano, en néon violet, rose et turquoise. On touche les tuiles qui descendent sur 4 colonnes pour jouer la mélodie d'un classique remixé électro, avec notes tenues, étoiles, couronnes et trois niveaux de difficulté.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a0648">
+<meta name="description" content="Touche les tuiles, joue la musique.">
+<!-- raccourci plein écran iPhone / Android -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Valentune">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<!--SPLASH-->
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/ouverture-750x1334.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/ouverture-828x1792.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1206x2622.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1260x2736.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/ouverture-1320x2868.jpg">
+<style>
+@font-face{font-family:Unbounded;src:url(fonts/unbounded.woff2) format("woff2");font-weight:200 900;font-display:block}
+@font-face{font-family:Outfit;src:url(fonts/outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--violet:#6a1fe0;--rose:#ff2fa6;--turq:#19f0ff;--nuit:#12053a;--blanc:#fff;
+ --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--nuit);overscroll-behavior:none;touch-action:none}
+body{position:fixed;inset:0;color:#fff;font:500 16px/1.4 Outfit,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.vue{position:fixed;inset:0;padding:calc(var(--st) + 18px) 22px calc(var(--sb) + 22px);display:flex;flex-direction:column;align-items:center;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.vue.on{opacity:1;visibility:visible}
+.vue>*{width:100%;max-width:430px}
+
+/* logo */
+#logo{position:fixed;left:0;top:0;width:100%;height:0;z-index:3;pointer-events:none;transition:opacity .35s}
+#logo.off{opacity:0;visibility:hidden}
+.L{position:absolute;left:0;top:0;transform-origin:0 0;font-family:Unbounded,sans-serif;font-weight:800;line-height:1;color:#fff;will-change:transform,opacity;
+ text-shadow:0 0 .12em #fff8,0 0 .35em #ff4fd0,0 0 .8em #b43cff}
+.tuile{position:absolute;left:0;top:0;border-radius:14px;will-change:transform,opacity;opacity:0;display:grid;place-items:end center;padding-bottom:10%;
+ font-family:Unbounded,sans-serif;font-weight:900;color:#042036;background:linear-gradient(#7dfbff,#19e6ff 55%,#00b7ff);box-shadow:0 0 0 2px #e9ffff inset,0 0 26px #19f0ffb0,0 0 70px #19f0ff66;pointer-events:auto}
+.tuile.joue{animation:joue .5s}
+@keyframes joue{0%{filter:brightness(2.2)}100%{filter:none}}
+
+#debut{justify-content:flex-end;text-align:center;z-index:2}
+#debut p{font-size:22px;font-weight:650;padding-bottom:12vh;animation:souffle 1.7s ease-in-out infinite}
+#dedi{position:absolute;left:0;right:0;top:calc(40% + 44px);max-width:none;font-size:20px;font-weight:600}
+@keyframes souffle{50%{opacity:.62;transform:scale(.97)}}
+
+/* accueil */
+#accueil{justify-content:flex-end;gap:14px;z-index:2}
+#carte h2{font:700 21px/1.2 Unbounded,sans-serif;text-wrap:balance}
+#carte .par{color:#ffffffc9;margin-top:6px;font-size:16px}
+.gains{display:flex;gap:7px;margin-top:12px;align-items:center;height:26px}
+.gains svg{width:25px;height:25px;fill:#ffffff3a}
+.gains svg.ok{fill:#ffe04a;filter:drop-shadow(0 0 6px #ffb300)}
+.gains b{margin-left:auto;font:700 17px Unbounded,sans-serif;font-variant-numeric:tabular-nums}
+#niv{display:grid;grid-template-columns:repeat(3,1fr);background:#12053a8c;border-radius:16px;padding:4px}
+#niv button{min-height:46px;border-radius:12px;font-weight:700;font-size:16px;color:#ffffffc9}
+#niv button[aria-pressed=true]{background:#fff;color:#3a0d9a}
+.gros{min-height:66px;border-radius:20px;font:800 23px Unbounded,sans-serif;color:#03233a;background:linear-gradient(#8dfcff,#19e9ff 50%,#06c2ff);box-shadow:0 0 0 2px #eaffff inset,0 0 34px #19f0ff99}
+.gros:active{transform:scale(.97)}
+.gros[disabled]{opacity:.75}
+.bas{display:flex;gap:10px}
+.sec{flex:1;min-height:50px;border-radius:15px;background:#12053a80;font-weight:650;font-size:15.5px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:9px}
+.sec svg{width:21px;height:21px;flex:none;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sec.rond{flex:none;width:54px;padding:0}
+
+/* en jeu */
+#pause{position:fixed;z-index:4;left:10px;top:calc(var(--st) + 6px);width:46px;height:46px;opacity:0;visibility:hidden}
+#pause.on{opacity:.9;visibility:visible}
+#pause svg{width:24px;height:24px;fill:#fff}
+
+/* panneaux */
+.pan{z-index:5;justify-content:center;background:#0d0330b8;gap:12px;text-align:center}
+.pan h2{font:800 31px/1.12 Unbounded,sans-serif;text-wrap:balance;text-shadow:0 0 22px #ff2fa6}
+.pan p{font-size:17px;color:#ffffffdb}
+.pan .score{font:900 58px/1 Unbounded,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 0 26px #19f0ff}
+.pan .gains{justify-content:center;height:54px;gap:9px;margin:4px 0}
+.pan .gains svg{width:44px;height:44px}
+.pan .gains svg.ok{animation:pop .5s both}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}100%{transform:none}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 0 10px}
+.stats b{display:block;font:700 21px Unbounded,sans-serif}
+.stats span{font-size:14.5px;color:#ffffffc9}
+.feuille{z-index:6;justify-content:flex-end;background:#0d0330a8;padding-left:0;padding-right:0;padding-bottom:0}
+.feuille>div{background:#fff;color:#1c0a4a;border-radius:28px 28px 0 0;padding:24px 22px calc(var(--sb) + 22px);display:grid;gap:15px;transform:translateY(40px);transition:transform .35s}
+.feuille.on>div{transform:none}
+.feuille h2{font:800 22px/1.2 Unbounded,sans-serif}
+.etape{display:grid;grid-template-columns:46px 1fr;gap:13px;align-items:center;font-size:16.5px;line-height:1.35}
+.etape i{width:46px;height:46px;border-radius:13px;background:#efe6ff;display:grid;place-items:center}
+.etape svg{width:25px;height:25px;stroke:#6a1fe0;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.etape img{width:46px;height:46px;border-radius:11px;display:block}
+.feuille .note{font-size:15px;color:#5a4a86}
+.feuille .gros{min-height:56px;font-size:18px}
+.reg{display:grid;gap:8px;font-weight:650}
+.reg small{font-weight:500;font-size:14.5px;color:#5a4a86}
+.reg input[type=range]{width:100%;height:34px;accent-color:#6a1fe0;touch-action:pan-x}
+.bascule{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;min-height:48px;width:100%;padding:0}
+.bascule u{flex:none;width:56px;height:33px;border-radius:20px;background:#cdbff0;position:relative;transition:background .2s}
+.bascule u::after{content:"";position:absolute;left:3px;top:3px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s}
+.bascule[aria-pressed=true] u{background:#6a1fe0}.bascule[aria-pressed=true] u::after{transform:translateX(23px)}
+#paysage{display:none;z-index:9}
+@media (orientation:landscape) and (max-height:500px){#paysage{display:flex;opacity:1;visibility:visible;justify-content:center;background:var(--nuit);text-align:center;font-size:20px}}
+@media (max-height:640px){.gros{min-height:56px}#accueil{gap:10px}}
+@media (prefers-reduced-motion:reduce){#debut p{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fond" aria-hidden="true"></canvas>
+<canvas id="jeu" aria-label="Zone de jeu à quatre colonnes"></canvas>
+
+<div id="logo" aria-label="Valentune" role="img"></div>
+
+<section class="vue on" id="debut"><div id="dedi">Ce jeu est rien que pour toi</div><p id="touche">Touche l'écran</p></section>
+
+<section class="vue" id="accueil">
+  <div id="carte">
+    <h2>Dans l'antre du roi de la montagne</h2>
+    <div class="par">Edvard Grieg, version électro</div>
+    <div class="gains" id="gAcc"></div>
+  </div>
+  <div id="niv" role="group" aria-label="Difficulté">
+    <button data-n="0">Facile</button><button data-n="1">Normal</button><button data-n="2">Expert</button>
+  </div>
+  <button class="gros" id="jouer">Jouer</button>
+  <div class="bas">
+    <button class="sec" id="ajout"><svg viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg>Ajouter à l'écran d'accueil</button>
+    <button class="sec rond" id="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
+  </div>
+</section>
+
+<button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+
+<section class="vue pan" id="rate">
+  <h2 id="rTitre">Oh non, si près !</h2>
+  <div class="gains" id="gRate"></div>
+  <p id="rTexte"></p>
+  <button class="gros" id="reprendre">Reprendre ici</button>
+  <div class="bas"><button class="sec" id="rRejouer">Recommencer</button><button class="sec" id="rAccueil">Accueil</button></div>
+</section>
+
+<section class="vue pan" id="fin">
+  <h2 id="fTitre"></h2>
+  <div class="gains" id="gFin"></div>
+  <div class="score" id="fScore">0</div>
+  <p id="fRecord"></p>
+  <div class="stats"><div><b id="sPar"></b><span>parfaits</span></div><div><b id="sSer"></b><span>plus longue série</span></div><div><b id="sNot"></b><span>tuiles jouées</span></div></div>
+  <button class="gros" id="fRejouer">Rejouer</button>
+  <div class="bas"><button class="sec" id="fAccueil">Accueil</button></div>
+</section>
+
+<section class="vue feuille" id="fAjout"><div>
+  <h2>Valentune en plein écran</h2>
+  <div id="etapes" style="display:grid;gap:13px"></div>
+  <p class="note" id="noteAjout"></p>
+  <button class="gros" id="okAjout">C'est compris</button>
+</div></section>
+
+<section class="vue feuille" id="fReg"><div>
+  <h2>Réglages</h2>
+  <label class="reg" for="deca"><span>Décalage des tuiles : <span id="vDeca">0 ms</span></span>
+    <input type="range" id="deca" min="-200" max="300" step="10" value="0">
+    <small>À monter si tu joues avec un casque Bluetooth et que les tuiles arrivent avant la musique.</small></label>
+  <button class="bascule" id="doux" aria-pressed="false"><span class="reg"><span>Lumières douces</span><small>Moins de flashs à l'écran.</small></span><u></u></button>
+  <button class="bascule" id="vib" aria-pressed="true"><span class="reg"><span>Vibrations</span><small>Une petite secousse à chaque tuile.</small></span><u></u></button>
+  <p class="note">Musique : Edvard Grieg, 1875. Piano : Salamander Grand, Alexander Holm.</p>
+  <button class="gros" id="okReg">Fermer</button>
+</div></section>
+
+<div class="vue" id="paysage"><p>Tourne ton téléphone à la verticale pour jouer.</p></div>
+<script src="fond.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
