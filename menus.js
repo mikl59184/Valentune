@@ -6,12 +6,13 @@ const degr=c=>`background:linear-gradient(165deg,${c[1][0]},${c[1][1]} 50%,${c[1
 const jourDe=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, hier=()=>{const d=new Date();d.setDate(d.getDate()-1);return jourDe(d)};
 
 /* ---------- progression ---------- */
-const etoiles=()=>maxDe(S,'e'), ouvert=m=>S.tout||etoiles()>=m.etoiles, meilleur=(id,n)=>(S.best[id]||{})[n]||{s:0,e:0,c:0};
+const liste=()=>S.secret?[...MORCEAUX,SECRET]:MORCEAUX, niv=m=>m.expert?2:S.n;
+const etoiles=()=>maxDe(S,'e'), ouvert=m=>m.expert?!!S.secret:S.tout||etoiles()>=m.etoiles, meilleur=(id,n)=>(S.best[id]||{})[n]||{s:0,e:0,c:0};
 function niveau(x=S.xp){let n=1,b=250;while(x>=b){x-=b;n++;b=250+(n-1)*180}return{n,x,b,nom:TITRES[Math.min(TITRES.length,n)-1]}}
 const suiteJour=()=>S.jour.fait===jourDe()||S.jour.fait===hier()?S.jour.suite:0;
 function defiDuJour(){const d=jourDe();let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const R=['miroir','nuit','fantome','eclair','vagues','seule'],r=R[(h>>>3)%R.length],m=MORCEAUX[(h>>>7)%MORCEAUX.length];return{id:'jour',nom:REGLES[r].nom,m:m.id,n:S.n,r:{[r]:1},but:{t:'finir'},txt:`Termine « ${m.nom} ». ${REGLES[r].txt}`}}
 function suggestion(){const L=MORCEAUX.filter(ouvert);return L.find(m=>meilleur(m.id,S.n).e<3)||L.find(m=>meilleur(m.id,S.n).c<3)||L[Math.floor(Math.random()*L.length)]}
-const melange=()=>{const a=MORCEAUX.map(m=>m.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const k=a.findIndex(x=>Son.pret(x));if(k>0)[a[0],a[k]]=[a[k],a[0]];return a};
+const melange=()=>{const a=liste().map(m=>m.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const k=a.findIndex(x=>Son.pret(x));if(k>0)[a[0],a[k]]=[a[k],a[0]];return a};
 const lettre=p=>p>=95?'S':p>=85?'A':p>=70?'B':p>=50?'C':'D';
 
 /* on enregistre ce qui vient d'être joué ; appelable plusieurs fois dans une même partie sans rien compter en double */
@@ -22,10 +23,11 @@ function solde(fini){
  if(G.mode==='infini'){o.rec=G.touches>S.inf.t&&S.inf.t>0;S.inf.t=Math.max(S.inf.t,G.touches);S.inf.s=Math.max(S.inf.s,Math.round(G.score))}
  const entier=fini&&!G.r.chrono&&!(G.but&&G.but.t==='temps');if(entier&&G.tour===0&&!G.solde&&G.touches>20){if(G.mode==='detente')S.st.zen=1;else{if(!G.repris)S.st.sans++;S.st.prec=Math.max(S.st.prec,Math.round(p))}const h=new Date().getHours();if(h>=22||h<5)S.st.nuit=1}
  if(G.but&&!G.solde){o.ok=!!gagneBut();if(o.ok){if(G.mode==='jour'){const d=jourDe();if(S.jour.fait!==d){S.jour.suite=S.jour.fait===hier()?S.jour.suite+1:1;S.jour.fait=d;S.jour.max=Math.max(S.jour.max,S.jour.suite);xp+=60}}else if(!S.defis[G.o.defi]){S.defis[G.o.defi]=1;xp+=80}}}
+ if(!S.secret&&etExpert(S)>=SECRET.expert){S.secret=1;o.secret=true}
  if(fini)G.solde=true; S.xp+=xp; for(const s of SUCCES)if(!S.succes[s.id]&&s.v(S)>=s.m){S.succes[s.id]=Date.now();S.xp+=s.x;o.neuf.push(['coupe','Succès : '+s.nom])}
  const ap=niveau();if(ap.n>av.n){o.neuf.unshift(['eclair',`Niveau ${ap.n} : ${ap.nom}`]);for(const t of TUILES)if(t.niv>av.n&&t.niv<=ap.n)o.neuf.push(['plus',`Nouvelles tuiles : ${t.nom}`])}
  for(const m of MORCEAUX)if(ouvert(m)&&!of.includes(m.id))o.neuf.unshift(['note',`Nouveau morceau : ${m.nom}`]);
- o.av=av;o.ap=ap;o.xp=S.xp-xp0;sauve();return o }
+ S.bas=G.touches>15?(p<30?1:0):S.bas||0;o.av=av;o.ap=ap;o.xp=S.xp-xp0;sauve();return o }
 
 /* ---------- bilan de fin ---------- */
 function termine(fini){ if(!G)return;const moi=G,o=solde(fini),p=Math.round(100*G.parf/Math.max(1,G.touches)),M=G.mode;Son.stop(.5);Son.coupe();
@@ -46,6 +48,7 @@ function termine(fini){ if(!G)return;const moi=G,o=solde(fini),p=Math.round(100*
  else if(M==='defi'&&o.ok){const k=DEFIS.find(d=>!S.defis[d.id]);if(k){met(A,'Défi suivant',k.nom,()=>{va('defis');ouvreDefi(k)});met(B,'Rejouer','',re)}else{met(A,'Retour aux défis','',()=>va('defis'));met(B,'Rejouer','',re)}}
  else if(M==='jour'&&o.ok){met(A,'Continuer',S.jour.suite>1?`${S.jour.suite} jours de suite`:'Reviens demain pour le suivant',()=>va('defis'));B.style.display='none'}
  else{met(A,defi?'Réessayer':'Rejouer','',re);B.style.display='none'}
+ if(o.secret)setTimeout(()=>{if(mode==='fin'&&G===moi)revele()},2600);
  va('fin');Fond.palette(G.m.c[1],G.m.forme);const fin=G.score,t0=performance.now();(function c(){if(mode!=='fin'||G!==moi)return;const u=Math.min(1,(performance.now()-t0)/900);$('fScore').textContent=score(fin*(1-(1-u)**3));if(u<1)requestAnimationFrame(c)})();
  if(o.neuf.length)setTimeout(()=>{if(mode==='fin'){Son.note(83,.5);Son.note(90,.45,Son.ctx.currentTime+.12)}},700);
  setTimeout(()=>{if(mode==='fin'&&G===moi)Son.ambiance(moi.o.m,false)},M==='infini'||!fini?300:1200) }
@@ -71,23 +74,30 @@ function dAccueil(){const n=niveau(),s=suggestion(),j=defiDuJour(),fait=S.jour.f
  $('jouer').innerHTML=`Jouer<small></small>`;$('jouer').querySelector('small').textContent=s.nom;$('jouer').onclick=()=>lancer({m:s.id,n:S.n,mode:'parcours'});
  $('mInfini').innerHTML=`${I(ICO.infini)}<span><b>Infini</b><small>${S.inf.t?`Record : ${score(S.inf.t)} tuiles`:'Tous les airs, sans fin'}</small></span>`;
  $('mJour').innerHTML=`${I(ICO[fait?'ok':'soleil'])}<span><b>Défi du jour</b><small>${fait?`Réussi, ${S.jour.suite} jour${S.jour.suite>1?'s':''} de suite`:j.nom}</small></span>`;
- $('ajout').innerHTML=I(ICO.partage)+"Ajouter à l'écran d'accueil";$('ajout').style.display=appli?'none':'' }
+ if(mode==='accueil'&&!S.secret&&etExpert(S)>=SECRET.expert){S.secret=1;S.succes.secret=S.succes.secret||Date.now();sauve();setTimeout(()=>{if(mode==='accueil')revele()},900)}
+ {const b=$('mSecret'),r=meilleur('galop',2);b.style.display=S.secret?'':'none';if(S.secret){b.innerHTML=`<span class="v">${ART('galop')}</span><span><b>Galop infernal</b><small>${r.s?'Record : '+score(r.s):'Expert, à toute vitesse'}</small></span><span class="gains"></span>`;rangs(b.querySelector('.gains'),r.e,0);[...b.querySelector('.gains').children].slice(3).forEach(x=>x.remove())}}
+ $('ajout').innerHTML=I(ICO.partage)+"Ajouter à l'écran d'accueil";$('ajout').style.display=appli?'none':'';if(logoFait)placeLogo() }
+/* le morceau caché */
+const galop=()=>lancer({m:'galop',n:2,mode:'parcours'});
+function revele(){va('secret');$('sCarte').innerHTML=ART('galop');$('sCarte').style.cssText=degr(SECRET.c);Fond.palette(SECRET.c[2],2);boum(.7,'255,200,80');if(Son.ctx){[62,66,69,74,78,81,86].forEach((n,i)=>Son.note(n,.45+.05*i,Son.ctx.currentTime+i*.085));Son.note(50,.6)}for(let k=0;k<3;k++)setTimeout(()=>{if(mode==='secret')eclats(PX+PW*(.2+.3*k),H*.30,40,3,1.5)},250+k*220);setTimeout(()=>{if(mode==='secret'&&Son.ctx)Son.ambiance('galop',true)},1500)}
+$('sJouer').onclick=$('mSecret').onclick=()=>{Son.reveil();galop()};$('sTard').onclick=()=>accueil();
 $('mInfini').onclick=()=>{const f=melange();lancer({m:f[0],n:S.n,mode:'infini',file:f})};
 $('mJour').onclick=()=>ouvreDefi(defiDuJour());$('aNiv').onclick=()=>va('succes');$('reglages').onclick=()=>{majReg();$('fReg').classList.add('on')};
 
 /* ---------- morceaux ---------- */
 let choisi=null,tExt=0; const cartes=$('cartes');
-cartes.innerHTML=MORCEAUX.map(m=>`<button class="carte" data-id="${m.id}" style="${degr(m.c)}">${ART(m.id)}</button>`).join('');for(const c of cartes.children)c.setAttribute('aria-label',MOR[c.dataset.id].nom);
-function dMorceaux(){ $('mEt').innerHTML=total();for(const c of cartes.children){const m=MOR[c.dataset.id],b=meilleur(m.id,S.n);c.querySelectorAll('.clef,.med').forEach(x=>x.remove());if(!ouvert(m)){const r=m.etoiles-etoiles();c.insertAdjacentHTML('beforeend',`<div class="clef">${I(ICO.cadenas)}Encore ${r} étoile${r>1?'s':''}</div>`)}else if(b.p)c.insertAdjacentHTML('beforeend',`<div class="med">${lettre(b.p)}</div>`)}
+function poseCartes(){cartes.innerHTML=liste().map(m=>`<button class="carte" data-id="${m.id}" style="${degr(m.c)}">${ART(m.id)}</button>`).join('');for(const c of cartes.children)c.setAttribute('aria-label',MOR[c.dataset.id].nom);
+ for(const c of cartes.children)c.onclick=()=>{if(c.classList.contains('ici'))$('mJouer').click();else cartes.scrollTo({left:c.offsetLeft-(cartes.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}}
+poseCartes();
+function dMorceaux(){ $('mEt').innerHTML=total();if(cartes.children.length!==liste().length)poseCartes();for(const c of cartes.children){const m=MOR[c.dataset.id],b=meilleur(m.id,niv(m));c.querySelectorAll('.clef,.med').forEach(x=>x.remove());if(!ouvert(m)){const r=m.etoiles-etoiles();c.insertAdjacentHTML('beforeend',`<div class="clef">${I(ICO.cadenas)}Encore ${r} étoile${r>1?'s':''}</div>`)}else if(b.p)c.insertAdjacentHTML('beforeend',`<div class="med">${lettre(b.p)}</div>`)}
  const id=choisi||S.dernier,c=cartes.querySelector(`[data-id="${id}"]`);requestAnimationFrame(()=>{cartes.scrollLeft=c.offsetLeft-(cartes.clientWidth-c.offsetWidth)/2;choisi=null;centre()}) }
 function centre(){const x=cartes.scrollLeft+cartes.clientWidth/2;let b=null,bd=1e9;for(const c of cartes.children){const d=Math.abs(c.offsetLeft+c.offsetWidth/2-x);if(d<bd){bd=d;b=c}}if(b&&b.dataset.id!==choisi)prend(b.dataset.id)}
 cartes.addEventListener('scroll',()=>{if(mode==='morceaux')centre()},{passive:true});
-for(const c of cartes.children)c.onclick=()=>{if(c.classList.contains('ici'))$('mJouer').click();else cartes.scrollTo({left:c.offsetLeft-(cartes.clientWidth-c.offsetWidth)/2,behavior:'smooth'})};
 function prend(id){choisi=id;for(const c of cartes.children)c.classList.toggle('ici',c.dataset.id===id);dFiche();const m=MOR[id];Fond.palette(m.c[1],m.forme);clearTimeout(tExt);tExt=setTimeout(()=>{if(mode==='morceaux'&&choisi===id&&Son.ctx)Son.ambiance(id,true)},420)}
-function dFiche(){const m=MOR[choisi],b=meilleur(m.id,S.n),o=ouvert(m);$('mNom').textContent=m.nom;$('mPar').textContent=`${m.par}, ${m.style.toLowerCase()}`;rangs($('mGains'),b.e,b.c);$('mRec').textContent=b.s?`Record : ${score(b.s)}`:'Pas encore joué à ce niveau';
- for(const x of $('niv').children)x.setAttribute('aria-pressed',+x.dataset.n===S.n);$('detente').setAttribute('aria-pressed',!!S.detente);$('mJouer').disabled=!o;$('mJouer').textContent=o?'Jouer':`Encore ${m.etoiles-etoiles()} étoile${m.etoiles-etoiles()>1?'s':''}`}
+function dFiche(){const m=MOR[choisi],b=meilleur(m.id,niv(m)),o=ouvert(m);$('mNom').textContent=m.nom;$('mPar').textContent=`${m.par}, ${m.style.toLowerCase()}`;rangs($('mGains'),b.e,b.c);$('mRec').textContent=b.s?`Record : ${score(b.s)}`:'Pas encore joué à ce niveau';
+ for(const x of $('niv').children){x.setAttribute('aria-pressed',+x.dataset.n===niv(m));x.disabled=!!m.expert}$('niv').classList.toggle('fixe',!!m.expert);$('detente').setAttribute('aria-pressed',!!S.detente);$('mJouer').disabled=!o;$('mJouer').textContent=o?'Jouer':`Encore ${m.etoiles-etoiles()} étoile${m.etoiles-etoiles()>1?'s':''}`}
 for(const x of $('niv').children)x.onclick=()=>{S.n=+x.dataset.n;sauve();dFiche();Son.note([71,73,74][S.n],.5)};
-$('detente').onclick=()=>{S.detente=!S.detente;sauve();dFiche()};$('mJouer').onclick=()=>{if(ouvert(MOR[choisi]))lancer({m:choisi,n:S.n,mode:S.detente?'detente':'parcours'})};
+$('detente').onclick=()=>{S.detente=!S.detente;sauve();dFiche()};$('mJouer').onclick=()=>{if(ouvert(MOR[choisi]))lancer({m:choisi,n:niv(MOR[choisi]),mode:S.detente?'detente':'parcours'})};
 
 /* ---------- défis ---------- */
 function dDefis(){const j=defiDuJour(),fait=S.jour.fait===jourDe(),s=suiteJour(),n=DEFIS.filter(d=>S.defis[d.id]).length;$('dTot').textContent=`${n} / ${DEFIS.length}`;
@@ -123,12 +133,13 @@ const Logo={},LET=[...'VALENTINE'],TUNE=[...'TUNE'],NT=[71,73,74,76];let secret=
 function placeLogo(){ if(!W)return;const L=Math.min(W-40,430),x0=(W-L)/2;g.save();g.setTransform(1,0,0,1,0,0);g.font='400 100px Monoton,Unbounded,sans-serif';const av=[...LET,'U'].map(c=>g.measureText(c).width);g.restore();
  const s1=L/av.slice(0,9).reduce((a,b)=>a+b)*100,y1=H*.40-s1/2,p1=[];let x=x0;for(let i=0;i<9;i++){p1.push(x);x+=av[i]*s1/100}
  const s2=L/av.slice(0,5).reduce((a,b)=>a+b)*100,top=ST+12+46+Math.max(16,H*.026),p2=[];x=x0;for(let i=0;i<5;i++){p2.push(x);x+=av[i]*s2/100}
- const ec=9,tw=(L-3*ec)/4,th=Math.min(tw*2.15,H*.205),ty=top+s2*1.10;Object.assign(Logo,{s1,y1,p1,av,s2,p2,top,tw,th,ty,x0,ec});
+ const ec=9,tw=(L-3*ec)/4,ty=top+s2*1.10,bas=document.querySelector('#accueil .bas'),lim=bas?bas.getBoundingClientRect().top-ty-12:1e9,th=Math.max(tw*.86,Math.min(tw*2.15,H*.205,lim)); // les tuiles laissent toujours la place aux boutons
+ Object.assign(Logo,{s1,y1,p1,av,s2,p2,top,tw,th,ty,x0,ec});
  const T=Logo.T=(e,X,Y,k,tr)=>{e.style.transition=tr||'none';e.style.transform=`translate(${X}px,${Y}px) scale(${k})`};
  if(logoFait)$('logo').classList.remove('allume');
  Logo.l.forEach((e,i)=>{e.style.fontSize=s2+'px';if(!logoFait){T(e,p1[i],y1,s1/s2);e.style.opacity=1}else if(i<5)T(e,p2[i],top,1);else e.style.opacity=0});
  Logo.u.style.fontSize=s2+'px';T(Logo.u,p1[6]+(av[6]-av[9])*s1/200,-s2*2,s1/s2);Logo.u.style.opacity=logoFait?0:1;
- Logo.t.forEach((d,i)=>{d.style.width=tw+'px';d.style.height=th+'px';d.style.fontSize=tw*.70+'px';if(logoFait){T(d,x0+i*(tw+ec),ty,1);d.style.opacity=1}else d.style.opacity=0}) }
+ Logo.t.forEach((d,i)=>{d.style.width=tw+'px';d.style.height=th+'px';d.style.fontSize=Math.min(tw*.70,th*.62)+'px';if(logoFait){T(d,x0+i*(tw+ec),ty,1);d.style.opacity=1}else d.style.opacity=0}) }
 window.placeLogo=placeLogo;
 const att=ms=>new Promise(r=>setTimeout(r,ms));
 async function ouverture(){ if(mode!=='debut'||Logo.go)return;Logo.go=true;$('debut').classList.remove('on');const{T,s1,s2,p1,y1,av,tw,th,ty,x0,ec,p2,top}=Logo,z=s1/s2;
@@ -147,7 +158,7 @@ let batt=0;setInterval(()=>{if(mode!=='accueil'||S.doux||document.hidden)return;
 
 /* ---------- démarrage ---------- */
 addEventListener('resize',()=>{if(mode==='jeu')pause();taille()});
-taille();requestAnimationFrame(image);
+dAccueil();taille();requestAnimationFrame(image);
 Promise.all(['400 40px Monoton','800 40px Unbounded','900 40px Unbounded','500 16px Outfit'].map(f=>document.fonts.load(f,'VALENTUNE É'))).then(taille).catch(()=>{});
 Son.chargePiano().then(()=>Son.charge(S.dernier)).catch(e=>console.warn(e));
 if(SUCCES.filter(s=>S.succes[s.id]).length>(S.vus.succes||0))$('onglets').children[3].classList.add('neuf');

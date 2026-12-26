@@ -6,7 +6,8 @@
 <meta name="claude:search" content="Jeu de rythme façon tuiles de piano, en néon violet, rose et turquoise. On touche les tuiles qui descendent sur 4 colonnes pour jouer dix classiques remixés électro, avec étoiles, couronnes, défis, défi du jour, mode infini, mode détente, succès et tuiles à débloquer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1a0648">
-<meta name="description" content="Touche les tuiles, joue la musique.">
+<meta name="description" content="Dix grands classiques remixés en néon. Touche les tuiles, joue la musique.">
+<meta property="og:type" content="website"><meta property="og:title" content="Valentune"><meta property="og:description" content="Dix grands classiques remixés en néon. Touche les tuiles, joue la musique."><meta property="og:url" content="https://mikl59184.github.io/Valentune/"><meta property="og:image" content="https://mikl59184.github.io/Valentune/icons/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="fr_FR"><meta name="twitter:card" content="summary_large_image">
 <!-- raccourci plein écran iPhone / Android -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -90,6 +91,12 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 .mode{border-radius:20px;min-height:104px;padding:13px 14px;text-align:left;display:grid;align-content:space-between;gap:6px;position:relative;overflow:hidden}
 .mode svg.i{width:30px;height:30px;stroke-width:2.2}
 .mode b{font:800 17px/1.15 Unbounded,sans-serif;display:block}.mode small{font-size:14.5px;font-weight:600;line-height:1.25;display:block;margin-top:3px}
+.ms{min-height:74px;grid-template-columns:52px 1fr auto;align-items:center;align-content:center;gap:13px;padding:10px 14px;background:linear-gradient(100deg,#c1124e,#ff4a1c 55%,#ffb02e);box-shadow:0 0 26px #ff5a1c88,0 0 0 2px #ffe9a0a0 inset}.ms .v{width:52px;height:52px;border-radius:14px;overflow:hidden;background:#6a0a4a}.ms .v svg{width:52px;height:52px;display:block}.ms .gains svg{width:19px;height:19px}
+#secret .sur{font:800 17px Unbounded,sans-serif;color:#ffe46b}#secret>*{position:relative}#secret .rayons{position:absolute;left:50%;top:34%;width:190vmax;height:190vmax;max-width:none;margin:-95vmax;background:repeating-conic-gradient(#ffb02e2e 0 9deg,#0000 9deg 20deg);-webkit-mask:radial-gradient(#000 8%,#0000 46%);mask:radial-gradient(#000 8%,#0000 46%);animation:tourne 40s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#sCarte{width:min(48vw,200px,28vh);aspect-ratio:3/4;border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #fff6 inset,0 0 60px #ff6a1a;margin:4px auto}#sCarte svg{width:100%;height:100%;display:block}#secret.on #sCarte{animation:revele 1.1s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes revele{0%{transform:perspective(700px) rotateY(200deg) scale(.3);opacity:0}100%{transform:perspective(700px)}}
+.choix.fixe{opacity:.95}.choix.fixe button:not([aria-pressed=true]){opacity:.35}
 .m1{background:linear-gradient(150deg,#ff5ab8,#d6168f)}.m2{background:linear-gradient(150deg,#a06bff,#5a1fe0)}
 
 /* onglets */
@@ -202,6 +209,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
   <div class="bas">
     <button class="gros" id="jouer"></button>
     <div class="modes"><button class="mode m1" id="mInfini"></button><button class="mode m2" id="mJour"></button></div>
+    <button class="mode ms" id="mSecret"></button>
     <button class="sec" id="ajout"></button>
   </div>
 </section>
@@ -228,6 +236,13 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
   <h2 id="rTitre"></h2><div class="gains" id="gRate"></div><p id="rTexte"></p>
   <button class="gros" id="reprendre">Reprendre ici</button>
   <div class="rang"><button class="sec" id="rRejouer">Recommencer</button><button class="sec" id="rStop">Arrêter là</button></div>
+</section>
+
+<section class="vue pan" id="secret">
+  <div class="rayons" aria-hidden="true"></div>
+  <p class="sur">Morceau secret débloqué</p><div id="sCarte"></div>
+  <h2>Galop infernal</h2><p>Offenbach, version déchaînée.<br>Expert uniquement, de plus en plus vite.</p>
+  <button class="gros" id="sJouer">Jouer maintenant</button><button class="sec" id="sTard" style="flex:none">Plus tard</button>
 </section>
 
 <section class="vue pan" id="fin">

@@ -23,6 +23,10 @@ const Danse=(()=>{
  const PAS={groove:alt([[1,gr]]),pas:[[1,p({...ouv,x:.08,y:.03,fdx:.26,ep:-4})],[1,p({...fer,x:.16,y:.06,fgx:.08,fdx:.26,dos:-5,tete:6})],[1,p({...ouv,x:.05,y:.03,fgx:-.13,fdx:.26,ep:4})],[1,p({...fer,x:-.03,y:.06,fdx:.06,dos:4,tete:-5})],[1,p({...ouv,x:-.08,y:.03,fgx:-.26,fdx:.06,ep:4})],[1,p({...fer,x:-.16,y:.06,fgx:-.26,fdx:-.08,dos:5,tete:-6})],[1,p({...ouv,x:-.05,y:.03,fgx:-.26,ep:-4})],[1,p({...fer,x:.03,y:.06,fgx:-.06,dos:-4,tete:5})]],
   ciel:alt([[2,c1],[2,c2],[2,c1],[2,c2]]),fete:alt([[1,f1],[1,f2]]),genou:alt([[1,n0],[1,n1]]),fente:alt([[2,l1],[2,l0]]),vague:alt([[2,v1]]),cheveux:alt([[2,h1],[2,h2]]),
   hanches:[[1,p({...mh,x:-.07,y:.035,ha:12,dos:5,ep:-6,tete:-6,sg:-.4,sd:-.1})],[1,p({...mh,y:.075,sg:-.35,sd:.35})],[1,p({...mh,x:.07,y:.035,ha:-12,dos:-5,ep:6,tete:6,sg:.1,sd:.4})],[1,p({...mh,y:.01})]],balancier:alt([[2,w1]]),saut:[[1,s0],[1,s1],[1,s2],[1,f2]]};
+ // cancan : petit saut, genou levé, petit saut, grand coup de pied
+ const jp={g1:-62,g2:-22,g3:-10,d1:62,d2:22,d3:10,mg:'poing',md:'poing'},k0=p({...jp,y:.075,sg:-.3,sd:.3}),k1=p({...jp,x:-.04,y:.005,dos:-5,ep:5,ha:-9,tete:7,fgx:-.04,fdx:.12,fdl:.24,fda:20,sg:-.1,sd:1}),k3=p({...jp,x:-.05,y:0,dos:-13,ep:9,ha:-14,cou:-6,tete:4,fgx:-.04,fdx:.40,fdl:.60,fda:128,sg:-.1,sd:.18,g1:-80,g2:-40});
+ PAS.cancan=alt([[1,k0],[1,k1],[1,k0],[1,k3]]);
+ const CANCAN=[['groove'],['groove','pas'],['cancan','pas'],['cancan','genou','fete'],['cancan','saut','cancan','genou','fente']];
  const CHORE=[['hanches','vague','balancier'],['groove','vague','hanches','balancier'],['groove','pas','ciel','hanches','vague'],['ciel','fete','genou','pas','cheveux','fente'],['fente','saut','fete','genou','cheveux','ciel','pas']];
  const FINALE=c1.slice(),REPOS=p({...MH,x:-.03,y:.03,dos:4,ep:-6,ha:8,tete:-6,d1:24,d2:4,d3:0,fdx:.14,sg:-.15,sd:.35});FINALE[I.nrj]=.8;REPOS[I.nrj]=.25;
  // ---- choré complète d'un morceau, toujours la même pour un même morceau
@@ -32,7 +36,7 @@ const Danse=(()=>{
   pousse(-40,REPOS,0);
   P.parts.forEach((z,k)=>{ const fin=P.parts[k+1]?P.parts[k+1][0]:P.total,e=z[2];if(z[1]==='intro'){for(let b=0;b<fin-2;b+=4)pousse(b,b%8?mi(REPOS):REPOS,0,!b);return}
    const bpm=60/(P.b2t(z[0]+1)-P.b2t(z[0]));let u=1;while(60*u/bpm>.74)u/=2;while(60*u/bpm<.36)u*=2;const lent=e<=1?(60*u/bpm<.5?2:1.5):1;let un=true;
-   for(let b=z[0];b<fin-.4*u;){const C=CHORE[e].filter(n=>n!==av),n=C[Math.floor(al()*C.length)];av=n;let L=PAS[n];if(al()<.5)L=L.map(([d,v])=>[d,mi(v)]);const tours=Math.max(1,Math.round(16/L.reduce((s,x)=>s+x[0],0)/lent));
+   for(let b=z[0];b<fin-.4*u;){const C=(P.id==='galop'?CANCAN:CHORE)[e].filter(n=>n!==av),n=C[Math.floor(al()*C.length)];av=n;let L=PAS[n];if(al()<.5)L=L.map(([d,v])=>[d,mi(v)]);const tours=Math.max(1,Math.round(16/L.reduce((s,x)=>s+x[0],0)/lent));
     for(let r=0;r<tours;r++)for(const[d,v]of L){if(b>=fin-.4*u)break;pousse(b,v,e,un);un=false;ut=u;b+=d*u*lent}} });
   pousse(P.total+2,REPOS,0);pousse(P.total+60,REPOS,0);
   const D={T,V,F,P};ecrites.set(P,D);return D }
@@ -83,7 +87,7 @@ const Danse=(()=>{
   max:{coif:'casquette',haut:'ample',pant:'jogg',manche:'longue',capuche:1,vis:-1,c:{peau:R_,cheveux:J_,haut:T_,bas:V_,pied:J_,chaus:J_,acc:J_}},
   iris:{coif:'long',haut:'court',pant:'short',chaus:.62,c:{peau:R_,cheveux:O_,haut:V_,bas:T_,pied:J_,chaus:J_,acc:B_}},
   sam:{coif:'afro',haut:'normal',pant:'jogg',manche:'courte',bra:1,c:{peau:O_,cheveux:R_,haut:T_,bas:V_,pied:J_,chaus:J_,acc:B_}}};
- const QUI={elise:'val',canon:'iris',clair:'lou',turca:'max',campanella:'val',entertainer:'max','roi-montagne':'sam',orage:'val',gymno:'iris',bourdon:'lou'};
+ const QUI={elise:'val',canon:'iris',clair:'lou',turca:'max',campanella:'val',entertainer:'max','roi-montagne':'sam',orage:'val',gymno:'iris',bourdon:'lou',galop:'lou'};
  const AB=[.0265,.0245,.0195],AV=[.0195,.0205,.0125];
  const avant=(J,c)=>{membre(J['co'+c],J['po'+c],AV);main(J['po'+c],J['ma'+c],J['mm'+c])};
  const P={// morceaux du corps, chacun trace dans le chemin courant
@@ -161,7 +165,10 @@ const Danse=(()=>{
  function lisHist(t){let i=hist.length-1;while(i>0&&hist[i-1].t>t)i--;const B=hist[i],A=hist[i-1]||B,u=A===B?0:clamp((t-A.t)/(B.t-A.t),0,1),w=new Float32Array(B.v.length);for(let j=0;j<w.length;j++)w[j]=A.v[j]+(B.v[j]-A.v[j])*u;return w}
  function source(id,b,t,o){return id==='repos'?repos(t,o):id==='final'?finale(t,o):courbe(ecris_(G.part),b,o)}
 
- return{
+ // la même danseuse, en dessin fixe, pour une pochette
+ function affiche(pas,i,qui,k,ox,oy,fond){const sv=[q,K,OX,OY,fin],r=v=>+v.toFixed(1);let d='',o='',c='',l=0,n=0;q={beginPath(){d='';n=0},moveTo(x,y){d+=`M${r(x)} ${r(y)}`;l=1},lineTo(x,y){d+=`${l?'L':' '}${r(x)} ${r(y)}`;l=0},closePath(){d+='Z'},ellipse(x,y,a,b){d+=`M${r(x-a)} ${r(y)}a${r(a)} ${r(b)} 0 1 0 ${r(2*a)} 0a${r(a)} ${r(b)} 0 1 0 ${r(-2*a)} 0Z`},set strokeStyle(v){if(v!=='#fff')c=v},stroke(){if(!n++)o+=`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="15"/><path d="${d}" fill="${fond}" stroke="${c}" stroke-width="7.5" style="paint-order:stroke"/><path d="${d}" fill="${fond}" stroke="#fff" stroke-width="2.8" style="paint-order:stroke"/>`},fill(){}};
+  K=k;OX=ox;OY=oy;fin=0;try{const J=squelette(PAS[pas][i][1]),b=J.t;J.q=[0,1,2,3,4].map(z=>[b[0]-.04*z,b[1]+.02*z]);danseuse(J,TENUES[qui])}finally{[q,K,OX,OY,fin]=sv}return o}
+ return{affiche,
   get actif(){return actif},get visible(){return op>.02},niveau:()=>niveau,
   // l'appareil fatigue : on allège d'abord la danse, jamais le jeu
   allege(){if(!actif||niveau>=3)return false;niveau++;S.dn=niveau;sauve();if(niveau===3)actif=false;taille_();return true},

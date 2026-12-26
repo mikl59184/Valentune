@@ -6,7 +6,7 @@ const appli=navigator.standalone===true||matchMedia('(display-mode: standalone)'
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 
 /* ---------- sauvegarde : la première version (un seul morceau) est reprise telle quelle ---------- */
-const CLE='valentune.v2'; const NEUVE={n:1,doux:false,deca:0,vib:true,tout:false,detente:false,best:{},st:{tuiles:0,parf:0,parties:0,serie:0,sans:0,prec:0,temps:0},xp:0,succes:{},defis:{},jour:{d:'',fait:'',suite:0,max:0},inf:{s:0,t:0},peau:'turquoise',dernier:'elise',vus:{},mots:'en',danse:true,cal:0,dn:0};const te=()=>TERMES[S.mots]||TERMES.en,lisible=t=>t.replace('« Parfait »',`« ${te().p} »`).replace('« Bien »',`« ${te().b} »`);
+const CLE='valentune.v2'; const NEUVE={n:1,doux:false,deca:0,vib:true,tout:false,detente:false,best:{},st:{tuiles:0,parf:0,parties:0,serie:0,sans:0,prec:0,temps:0},xp:0,succes:{},defis:{},jour:{d:'',fait:'',suite:0,max:0},inf:{s:0,t:0},peau:'turquoise',dernier:'elise',vus:{},mots:'en',danse:true,cal:0,dn:0,secret:0,gd:0,bas:0};const te=()=>TERMES[S.mots]||TERMES.en,lisible=t=>t.replace('« Parfait »',`« ${te().p} »`).replace('« Bien »',`« ${te().b} »`);
 let S=JSON.parse(JSON.stringify(NEUVE));
 try{ const t=localStorage.getItem(CLE), v=localStorage.getItem('valentune.v1');
  if(t){const x=JSON.parse(t);S={...S,...x,st:{...S.st,...x.st},jour:{...S.jour,...x.jour},inf:{...S.inf,...x.inf}}}
@@ -58,6 +58,7 @@ async function lancer(o){ // o : {m, n, mode, r, but, defi}
  if(j!==etude)return; $('charge').classList.remove('on'); Son.net();
  const r=o.r||{}; G={o,m:MOR[o.m],dif:o.n,mode:o.mode||'parcours',r,but:o.but||null,tour:0,base:r.eclair?TAUX[1]:1,taux:r.eclair?TAUX[1]:1,score:0,serie:0,maxS:0,combo:0,touches:0,parf:0,bien:0,vie:!r.seule&&o.mode!=='detente',repris:false,eto:0,cou:0,zone:'',cd:9,duree:0,ecart:0,credit:{t:0,p:0},fini:false,part:Son.prendre(o.m)};
  parts=[];ondes=[];pops=[];traces=[]; tuiles(); Danse.debut(o.m); G.dec=decal();G.lent=latence()>.045; S.dernier=o.m;S.st.parties++;sauve();
+ G.guide=S.gd<3||S.bas?1:0;if(G.guide&&S.gd<3){S.gd++;sauve()}
  if(G.mode==='infini'){G.seg=0;G.file=o.file;segment(0,Son.ctx.currentTime+.1)} else {G.t=monte(0,1e9);va('jeu');Son.joue(0,G.taux)}
 }
 function monte(b0,b1){return G.part.charts[G.dif].filter(t=>t[0]>=b0-1e-6&&t[0]<b1-1e-6).map(([b,h,l,n])=>({b,h:Math.min(h,Math.max(0,b1-b-.3)),l:G.r.miroir?3-l:l,n,t:G.part.b2t(b),e:0,k:0}))}
@@ -164,11 +165,14 @@ function scene(dt,k,e){
  for(let i=0;i<=4;i++){g.fillStyle=`rgba(255,255,255,${.26+.25*k})`;g.fillRect(PX+i*LW-.75,0,1.5,H)}
  g.globalCompositeOperation='lighter';for(let i=0;i<4;i++)if(coul[i]>.02){g.globalAlpha=coul[i]*(S.doux?.4:.9);im(SP.fais[i],PX+i*LW,0,LW,LY);coul[i]*=Math.exp(-dt*9)}g.globalAlpha=1;g.globalCompositeOperation='source-over';
  for(const x of G.t){const cy=LY-(x.b-bT)*PB;if(cy<-HH)break;if(cy-x.h*PB>H+HH&&!x.ko)continue;let a=1;if(x.e===0&&!x.ko){if(G.r.nuit)a=clamp((cy-LY*.40)/(LY*.14),0,1);else if(G.r.fantome)a=1-clamp((cy-LY*.44)/(LY*.22),0,1)}if(a>.02)dessineTuile(x,cy,a)}
- g.globalCompositeOperation='lighter';g.globalAlpha=.55+.45*k;im(SP.hT,PX-20,LY-26-10*k,PW+40,52+20*k);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.fillRect(PX,LY-1.5,PW,3);
+ g.globalCompositeOperation='lighter';g.globalAlpha=.55+.45*k;im(SP.hT,PX-20,LY-26-10*k,PW+40,52+20*k);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#fff';g.fillRect(PX,LY-1.5,PW,3);if(G.guide)guide(dt);
  g.globalCompositeOperation='lighter';for(const o of ondes){o.t+=dt;const u=o.t/.42;if(u>=1)continue;const r=LW*(.25+.95*u);g.lineWidth=7*(1-u);g.strokeStyle=`rgba(${o.c},${.9*(1-u)})`;g.beginPath();g.arc(o.x,o.y,r,0,7);g.stroke();g.globalAlpha=(1-u)*(S.doux?.4:.85);im(SP.hB,o.x-LW*.8,o.y-LW*.8,LW*1.6,LW*1.6);g.globalAlpha=1}
  ondes=ondes.filter(o=>o.t<.42);g.globalCompositeOperation='source-over';
  if(G.arret&&G.arret.col!==undefined&&(mode==='bande'||mode==='rate')&&G.arret.col!==G.arret.x.l){g.fillStyle='#ff2e5b66';g.fillRect(PX+G.arret.col*LW,0,LW,H)}
  g.restore();if(mode!=='rate'&&mode!=='pause')tableau(dt) }
+// premières parties : on montre où tombe le Perfect
+function guide(dt){const b=mode==='jeu'?bT-(G.mode==='infini'?G.b0:G.part.debut):0;G.gA=(G.gA||0)+((b>16?0:1)-(G.gA||0))*Math.min(1,dt*3);if(b>16&&G.gA<.02){G.guide=0;return}
+ const t=te().p+' : la ligne traverse la tuile',s=Math.min(17,PW/21),p=.5+.5*Math.sin(tic*5),y=LY+44;g.save();g.globalAlpha=G.gA*(.16+.16*p);g.fillStyle='#ffe46b';g.fillRect(PX,LY-HH*.18,PW,HH*.36);g.globalAlpha=G.gA;g.font=`700 ${s}px Outfit,sans-serif`;const w=g.measureText(t).width+34;g.fillStyle='#14033cd9';rr(g,PX+PW/2-w/2,y-19,w,38,19);g.fill();g.beginPath();g.moveTo(PX+PW/2-9,y-18);g.lineTo(PX+PW/2,y-30);g.lineTo(PX+PW/2+9,y-18);g.fill();g.fillStyle='#ffe46b';g.textAlign='center';g.textBaseline='middle';g.fillText(t,PX+PW/2,y+1);g.restore()}
 function dessineTuile(x,cy,A){const X=PX+x.l*LW+1.5,w=LW-3,P=PEAU[x.l];g.globalAlpha=A;
  if(x.e===4)g.globalAlpha=.25;
  if(!x.h){if(x.ko)im(SP.ko,X-PAD,cy-HH/2-PAD);else if(x.e===0||x.e===4)im(SP.tap[x.l],X-PAD,cy-HH/2-PAD);
