@@ -158,7 +158,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 #fRecord{font-weight:700;color:#ffe04a;min-height:24px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--verre);border-radius:18px;padding:12px 6px}
 .stats b{display:block;font:700 19px/1.25 Unbounded,sans-serif}.stats span{font-size:14px;color:var(--doux);line-height:1.2;display:block}
-#fXp{display:grid;gap:6px;text-align:left;font-weight:650;font-size:15.5px}#fXp div:first-child{display:flex;justify-content:space-between}
+#fAstuce{font-size:15.5px;line-height:1.35;font-weight:600}#fAstuce:empty{display:none}#fAstuce button{text-decoration:underline;font-weight:700;color:var(--turq);min-height:36px}#fXp{display:grid;gap:6px;text-align:left;font-weight:650;font-size:15.5px}#fXp div:first-child{display:flex;justify-content:space-between}
 #fNeuf{display:grid;gap:7px;max-height:25vh;overflow-y:auto;touch-action:pan-y;scrollbar-width:none}
 .neuf1{display:flex;align-items:center;gap:11px;background:linear-gradient(90deg,#ffb300,#ff5a9e);color:#2a0524;border-radius:15px;padding:9px 13px;text-align:left;font-weight:700;line-height:1.25;animation:entre .45s both}
 @keyframes entre{from{opacity:0;transform:translateY(16px)}}
@@ -176,7 +176,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 .feuille .sec{background:#efe6ff;color:#4a14b8}
 .reg{display:grid;gap:6px;font-weight:650}.reg small{font-weight:500;font-size:15px;color:#5a4a86}
 .reg input[type=range]{width:100%;height:34px;accent-color:#6a1fe0;touch-action:pan-x}
-.feuille>div>*{flex-shrink:0}.langue{display:grid;grid-template-columns:1fr 1fr;gap:8px}.langue button{min-height:58px;border-radius:15px;background:#ece4ff;color:#4b2a9c;font-weight:800;font-size:17px;display:grid;place-content:center;line-height:1.25}.langue button small{font-weight:500;font-size:14.5px;color:inherit}.langue button[aria-pressed=true]{background:linear-gradient(#8a3cff,#d42fd0);color:#fff;box-shadow:0 0 18px #b43cff80}
+.feuille>div>*{flex-shrink:0}.pas{display:grid;grid-template-columns:56px 1fr 56px;gap:8px}.pas button{min-height:48px;border-radius:14px;background:#ece4ff;color:#4b2a9c;font-weight:700;font-size:16px}.pas button:not(#decaZ){font-size:25px}.pas button[disabled]{opacity:.45}.langue{display:grid;grid-template-columns:1fr 1fr;gap:8px}.langue button{min-height:58px;border-radius:15px;background:#ece4ff;color:#4b2a9c;font-weight:800;font-size:17px;display:grid;place-content:center;line-height:1.25}.langue button small{font-weight:500;font-size:14.5px;color:inherit}.langue button[aria-pressed=true]{background:linear-gradient(#8a3cff,#d42fd0);color:#fff;box-shadow:0 0 18px #b43cff80}
 .bascule{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left;min-height:46px;width:100%}
 .bascule u,.det u{flex:none;width:56px;height:33px;border-radius:20px;background:#cdbff0;position:relative;transition:background .2s}
 .det u{background:#ffffff3d}
@@ -234,7 +234,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
   <h2 id="fTitre"></h2><div class="quoi" id="fQuoi"></div>
   <div class="gains" id="gFin"></div>
   <div class="score" id="fScore">0</div><div id="fRecord"></div>
-  <div class="stats" id="fStats"></div>
+  <div class="stats" id="fStats"></div><p id="fAstuce"></p>
   <div id="fXp"></div><div id="fNeuf"></div>
   <button class="gros" id="fPlus"></button>
   <div class="rang"><button class="sec" id="fRejouer">Rejouer</button><button class="sec" id="fMenu">Menu</button></div>
@@ -251,12 +251,12 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 
 <section class="vue feuille" id="fReg"><div>
   <h2>Réglages</h2>
-  <label class="reg" for="deca"><span>Décalage des tuiles : <span id="vDeca">0 ms</span></span><input type="range" id="deca" min="-200" max="300" step="10" value="0"><small>À monter si tu joues avec un casque Bluetooth et que les tuiles arrivent avant la musique.</small></label>
   <div class="reg"><span>Mots pendant le jeu</span><div class="langue"><button data-mots="en">Perfect !<small>Anglais</small></button><button data-mots="fr">Parfait !<small>Français</small></button></div></div>
   <button class="bascule" id="danser" aria-pressed="true"><span class="reg"><span>Danseuse et public</span><small>Derrière le plateau, en rythme.</small></span><u></u></button>
   <button class="bascule" id="doux" aria-pressed="false"><span class="reg"><span>Lumières douces</span><small>Moins de flashs à l'écran.</small></span><u></u></button>
   <button class="bascule" id="vib" aria-pressed="true"><span class="reg"><span>Vibrations</span><small>Une petite secousse à chaque tuile.</small></span><u></u></button>
   <button class="bascule" id="tout" aria-pressed="false"><span class="reg"><span>Ouvrir tous les morceaux</span><small>Sans attendre de gagner les étoiles.</small></span><u></u></button>
+  <div class="reg"><span>Décalage des tuiles : <span id="vDeca">0 ms</span></span><div class="pas"><button id="decaM" aria-label="Moins">−</button><button id="decaZ">Remettre à 0</button><button id="decaP" aria-label="Plus">+</button></div><small>À monter seulement avec un casque Bluetooth, si les tuiles arrivent avant la musique.</small></div>
   <p class="note">Musiques du domaine public, d'après les partitions de Mutopia, Noctave et des bibliothèques Humdrum. Piano : Salamander Grand, Alexander Holm.</p>
   <button class="gros" data-ferme>Fermer</button></div></section>
 

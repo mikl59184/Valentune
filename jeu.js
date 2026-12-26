@@ -6,7 +6,7 @@ const appli=navigator.standalone===true||matchMedia('(display-mode: standalone)'
 const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 
 /* ---------- sauvegarde : la première version (un seul morceau) est reprise telle quelle ---------- */
-const CLE='valentune.v2'; const NEUVE={n:1,doux:false,deca:0,vib:true,tout:false,detente:false,best:{},st:{tuiles:0,parf:0,parties:0,serie:0,sans:0,prec:0,temps:0},xp:0,succes:{},defis:{},jour:{d:'',fait:'',suite:0,max:0},inf:{s:0,t:0},peau:'turquoise',dernier:'elise',vus:{},mots:'en',danse:true};const te=()=>TERMES[S.mots]||TERMES.en,lisible=t=>t.replace('« Parfait »',`« ${te().p} »`).replace('« Bien »',`« ${te().b} »`);
+const CLE='valentune.v2'; const NEUVE={n:1,doux:false,deca:0,vib:true,tout:false,detente:false,best:{},st:{tuiles:0,parf:0,parties:0,serie:0,sans:0,prec:0,temps:0},xp:0,succes:{},defis:{},jour:{d:'',fait:'',suite:0,max:0},inf:{s:0,t:0},peau:'turquoise',dernier:'elise',vus:{},mots:'en',danse:true,cal:0,dn:0};const te=()=>TERMES[S.mots]||TERMES.en,lisible=t=>t.replace('« Parfait »',`« ${te().p} »`).replace('« Bien »',`« ${te().b} »`);
 let S=JSON.parse(JSON.stringify(NEUVE));
 try{ const t=localStorage.getItem(CLE), v=localStorage.getItem('valentune.v1');
  if(t){const x=JSON.parse(t);S={...S,...x,st:{...S.st,...x.st},jour:{...S.jour,...x.jour},inf:{...S.inf,...x.inf}}}
@@ -56,7 +56,7 @@ async function lancer(o){ // o : {m, n, mode, r, but, defi}
  const j=++etude; Son.reveil(); $('charge').classList.toggle('on',!Son.pret(o.m)); $('cTxt').textContent='Chargement du morceau';
  try{ await Promise.all([Son.charge(o.m),Son.chargePiano()]) }catch(e){ $('cTxt').textContent='Pas de réseau. Réessaie dans un instant.'; setTimeout(()=>{$('charge').classList.remove('on');if(j===etude)accueil()},1900); return }
  if(j!==etude)return; $('charge').classList.remove('on'); Son.net();
- const r=o.r||{}; G={o,m:MOR[o.m],dif:o.n,mode:o.mode||'parcours',r,but:o.but||null,tour:0,base:r.eclair?TAUX[1]:1,taux:r.eclair?TAUX[1]:1,score:0,serie:0,maxS:0,combo:0,touches:0,parf:0,bien:0,vie:!r.seule&&o.mode!=='detente',repris:false,eto:0,cou:0,zone:'',cd:9,duree:0,credit:{t:0,p:0},fini:false,part:Son.prendre(o.m)};
+ const r=o.r||{}; G={o,m:MOR[o.m],dif:o.n,mode:o.mode||'parcours',r,but:o.but||null,tour:0,base:r.eclair?TAUX[1]:1,taux:r.eclair?TAUX[1]:1,score:0,serie:0,maxS:0,combo:0,touches:0,parf:0,bien:0,vie:!r.seule&&o.mode!=='detente',repris:false,eto:0,cou:0,zone:'',cd:9,duree:0,ecart:0,credit:{t:0,p:0},fini:false,part:Son.prendre(o.m)};
  parts=[];ondes=[];pops=[];traces=[]; tuiles(); Danse.debut(o.m); G.dec=decal();G.lent=latence()>.045; S.dernier=o.m;S.st.parties++;sauve();
  if(G.mode==='infini'){G.seg=0;G.file=o.file;segment(0,Son.ctx.currentTime+.1)} else {G.t=monte(0,1e9);va('jeu');Son.joue(0,G.taux)}
 }
@@ -85,7 +85,9 @@ function davance(A){const t=Son.temps(A);for(const x of G.t){const d=(x.t-t)/G.t
 function sonne(c,q){c.s=1;for(const[d,m,v]of c.n)Son.note(m,v,d===0?q:Son.seg.t+(G.part.b2t(c.b+d)-Son.seg.off)/G.taux,G.taux)}
 const mult=()=>G.mode==='infini'?1+G.seg*.1:1+G.tour;
 function touche(c,dt,id){
- const a=Math.abs(dt),q=a<=.09?2:a<=.17?1:0; G['d'+c.l]=performance.now();c.e=c.h?2:1;c.id=id;c.k=tic;
+ // Perfect = la ligne traverse la tuile, telle qu'on la voit ; l'habitude du joueur (ou le retard de son écran) est rattrapée petit à petit
+ const vu_=(G.part.b2t(c.b+HH*.52/PB)-c.t)/G.taux,fen=clamp(vu_,.09,.16),a=Math.min(Math.abs(dt),Math.abs(dt-S.cal)),q=a<=fen?2:a<=fen+.09?1:0;
+ if(Math.abs(dt)<.36&&id!=='auto')S.cal=clamp(S.cal+clamp(dt-S.cal,-.04,.04)*.14,-.18,.10);G.ecart+=clamp(dt,-.5,.5); G['d'+c.l]=performance.now();c.e=c.h?2:1;c.id=id;c.k=tic;
  // en avance : la note tombe pile sur le temps, avec un petit toc tout de suite ; à l'heure ou en retard : elle part aussitôt
  if(!c.s)sonne(c,dt>0?Son.seg.t+(c.t-Son.seg.off)/G.taux:Son.ctx.currentTime);if(dt>.11)Son.toc();
  if(S.vib&&navigator.vibrate&&!AUTO)try{navigator.vibrate(q===2?14:9)}catch(e){}
@@ -195,7 +197,7 @@ function tableau(dt){const cx=PX+PW/2,a=PX+72,b=PX+PW-24,y=ST+30;
 function doigts(dt){if(!traces.length)return;g.globalCompositeOperation='lighter';for(const o of traces){o.t+=dt;const u=o.t/.22;if(u<1){g.globalAlpha=.5*(1-u);const s=LW*(.5+.5*u);im(SP.hB,o.x-s/2,o.y-s/2,s,s)}}g.globalAlpha=1;g.globalCompositeOperation='source-over';traces=traces.filter(o=>o.t<.22)}
 function particules(dt){if(!parts.length)return;g.globalCompositeOperation='lighter';for(const p of parts){p.t+=dt;p.vy+=760*dt;p.vx*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.w*dt;const u=1-p.t/p.v;if(u<=0)continue;g.globalAlpha=u;if(p.f)forme(ETO,p.x,p.y,p.s*1.1,p.c,p.r);else{g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/2,p.s,p.s);g.restore()}}g.globalAlpha=1;g.globalCompositeOperation='source-over';parts=parts.filter(p=>p.t<p.v&&p.y<H+40)}
 // si l'appareil peine, on allège la finesse avant que ça saccade ; 30 images/s régulières = mode économie d'énergie, on ne touche à rien
-let cumul=0,vus=0;function mesure(d){if(mode!=='jeu'||d>200)return;cumul+=d;if(++vus<180)return;const m=cumul/vus;cumul=vus=0;if((m>19.5&&m<31)||m>37){if(Danse.allege())return;if(qual<=1.2)return;qual=Math.max(1.2,qual-.4);Fond.qualite(.5);taille()}}
+let cumul=0,vus=0,calme=0;function mesure(d){if(d>200)return;if(mode!=='jeu'){if(mode!=='debut'&&mode!=='fin'&&!Danse.visible)calme=calme?calme+(d-calme)*.02:d;return}cumul+=d;if(++vus<100)return;const m=cumul/vus;cumul=vus=0;if((m>19.5&&m<31)||m>37||calme&&calme<22&&m>calme*1.25){if(Danse.allege())return;if(qual<=1.2)return;qual=Math.max(1.2,qual-.4);Fond.qualite(.5);taille()}}
 
 /* ---------- doigts et clavier ---------- */
 const zone=x=>clamp(Math.floor((x-PX)/LW),0,3);

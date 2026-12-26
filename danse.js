@@ -162,12 +162,12 @@ const Danse=(()=>{
  function source(id,b,t,o){return id==='repos'?repos(t,o):id==='final'?finale(t,o):courbe(ecris_(G.part),b,o)}
 
  return{
-  get actif(){return actif},niveau:()=>niveau,
+  get actif(){return actif},get visible(){return op>.02},niveau:()=>niveau,
   // l'appareil fatigue : on allège d'abord la danse, jamais le jeu
-  allege(){if(!actif||niveau>=3)return false;niveau++;if(niveau===3)actif=false;taille_();return true},
+  allege(){if(!actif||niveau>=3)return false;niveau++;S.dn=niveau;sauve();if(niveau===3)actif=false;taille_();return true},
   taille:()=>{gens=null;taille_()},
-  debut(id){tenue=TENUES[QUI[id]||'val'];hist=[];neuf=true;if(niveau<3)actif=S.danse!==false;if(actif&&!gens)public_()},
-  reglage(){actif=S.danse!==false;if(actif&&niveau===3)niveau=2;taille_()},
+  debut(id){if(S.dn&&niveau<S.dn){niveau=Math.min(2,S.dn);taille_()}tenue=TENUES[QUI[id]||'val'];hist=[];neuf=true;if(niveau<3)actif=S.danse!==false;if(actif&&!gens)public_()},
+  reglage(){actif=S.danse!==false;if(actif)niveau=S.dn=0;taille_()},
   etat:()=>({panne,v,src,echo,foule,op,h,sol,J:Danse.J,niveau}),
   image(dt,t){if(panne)return;try{this.trace(dt,t)}catch(e){panne=true;actif=false;cv.style.opacity=voile.style.opacity=0;console.warn('danse',e)}},
   trace(dt,t){
