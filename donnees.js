@@ -61,7 +61,7 @@ const maxDe=(S,k)=>MORCEAUX.reduce((a,m)=>a+Math.max(0,...Object.values(S.best[m
 const finis=(S,n)=>MORCEAUX.filter(m=>Object.entries(S.best[m.id]||{}).some(([d,b])=>(n===undefined||+d===n)&&b.e>=3)).length;
 const SUCCES=[
  {id:'premier',nom:'Première scène',txt:'Termine un morceau',m:1,x:60,v:S=>finis(S)},
- {id:'logo',nom:'Mélodie secrète',txt:'Joue T, U, N, E dans l\'ordre sur l\'accueil',m:1,x:40,v:S=>S.st.logo||0},
+ {id:'logo',secret:1,nom:'Mélodie secrète',txt:'Joue T, U, N, E dans l\'ordre sur l\'accueil',m:1,x:40,v:S=>S.st.logo||0},
  {id:'e10',nom:'Ciel étoilé',txt:'Gagne 10 étoiles',m:10,x:100,v:S=>maxDe(S,'e')},
  {id:'e30',nom:'Galaxie',txt:'Gagne les 30 étoiles',m:30,x:400,v:S=>maxDe(S,'e')},
  {id:'c1',nom:'Couronnée',txt:'Gagne une couronne',m:1,x:80,v:S=>maxDe(S,'c')},
@@ -89,3 +89,8 @@ const SUCCES=[
  {id:'lune',nom:'Oiseau de nuit',txt:'Termine un morceau après 22 h',m:1,x:50,v:S=>S.st.nuit||0},
  {id:'zen',nom:'Tout en douceur',txt:'Termine un morceau en mode Détente',m:1,x:40,v:S=>S.st.zen||0}
 ];
+
+/* mots affichés pendant le jeu, au choix dans les réglages */
+const TERMES={
+ en:{note:['GOOD','GREAT','PERFECT'],serie:{15:'AWESOME!',40:'AMAZING!',80:'INCREDIBLE!',130:'MAGICAL!',200:'LEGENDARY!',300:'UNSTOPPABLE!',420:'UNREAL!',600:'DIVINE!'},go:'GO!',fond:"LET'S GO!",vite:'FASTER!',cou:['','CROWN!','2 CROWNS!','3 CROWNS!'],fin:['COMPLETE!','BRAVO!','SPECTACULAR!'],p:'Perfect',b:'Good',ps:'perfect'},
+ fr:{note:['BIEN','SUPER','PARFAIT'],serie:{15:'SUPER !',40:'GÉNIAL !',80:'INCROYABLE !',130:'MAGIQUE !',200:'LÉGENDAIRE !',300:'INARRÊTABLE !',420:'IRRÉELLE !',600:'DIVINE !'},go:'GO !',fond:'À FOND !',vite:'PLUS VITE !',cou:['','COURONNE !','2 COURONNES !','3 COURONNES !'],fin:['TERMINÉ !','BRAVO !','SPECTACULAIRE !'],p:'Parfait',b:'Bien',ps:'parfaits'}};
