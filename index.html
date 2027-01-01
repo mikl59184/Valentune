@@ -6,8 +6,8 @@
 <meta name="claude:search" content="Jeu de rythme façon tuiles de piano, en néon violet, rose et turquoise. On touche les tuiles qui descendent sur 4 colonnes pour jouer dix classiques remixés électro, avec étoiles, couronnes, défis, défi du jour, mode infini, mode détente, succès et tuiles à débloquer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1a0648">
-<meta name="description" content="Dix grands classiques remixés en néon. Touche les tuiles, joue la musique.">
-<meta property="og:type" content="website"><meta property="og:title" content="Valentune"><meta property="og:description" content="Dix grands classiques remixés en néon. Touche les tuiles, joue la musique."><meta property="og:url" content="https://mikl59184.github.io/Valentune/"><meta property="og:image" content="https://mikl59184.github.io/Valentune/icons/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="fr_FR"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="De grands classiques remixés en néon. Touche les tuiles, joue la musique.">
+<meta property="og:type" content="website"><meta property="og:title" content="Valentune"><meta property="og:description" content="De grands classiques remixés en néon. Touche les tuiles, joue la musique."><meta property="og:url" content="https://mikl59184.github.io/Valentune/"><meta property="og:image" content="https://mikl59184.github.io/Valentune/icons/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="fr_FR"><meta name="twitter:card" content="summary_large_image">
 <!-- raccourci plein écran iPhone / Android -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +37,7 @@
 *{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden;background:var(--nuit);overscroll-behavior:none;touch-action:none}
 body{position:fixed;inset:0;color:#fff;font:500 16px/1.4 Outfit,system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#voile{position:fixed;inset:0;opacity:0;pointer-events:none}#danse{opacity:0;pointer-events:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#voile{position:fixed;inset:0;opacity:0;pointer-events:none}#danse,#scene{opacity:0;pointer-events:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 svg.i{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -115,7 +115,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 .carte.ici{transform:none;opacity:1}
 .carte svg{position:absolute;inset:0;width:100%;height:100%}
 .carte .clef{position:absolute;inset:0;background:#0d0330a8;display:grid;place-content:center;justify-items:center;gap:9px;font-weight:650;font-size:17px;text-align:center;padding:16px}.carte .clef svg.i{position:static;width:44px;height:44px}
-.carte .med{position:absolute;right:12px;top:12px;font:900 19px Unbounded,sans-serif;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffe04a;color:#4a1a00;box-shadow:0 0 18px #ffb300}
+#cartes .med.neuf{width:auto;height:auto;border-radius:99px;padding:7px 14px;font-size:14px}.carte .med{position:absolute;right:12px;top:12px;font:900 19px Unbounded,sans-serif;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffe04a;color:#4a1a00;box-shadow:0 0 18px #ffb300}
 #fiche{text-align:center;display:grid;gap:9px}
 #fiche h2{font-size:20px;min-height:46px;display:grid;place-items:center}
 #fiche .par{color:var(--doux);margin-top:-5px}
@@ -197,6 +197,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 </head>
 <body>
 <canvas id="fond" aria-hidden="true"></canvas>
+<canvas id="scene" aria-hidden="true"></canvas>
 <div id="voile" aria-hidden="true"></div>
 <canvas id="danse" aria-hidden="true"></canvas>
 <canvas id="jeu" aria-label="Zone de jeu à quatre colonnes"></canvas>
@@ -272,7 +273,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
   <button class="bascule" id="vib" aria-pressed="true"><span class="reg"><span>Vibrations</span><small>Une petite secousse à chaque tuile.</small></span><u></u></button>
   <button class="bascule" id="tout" aria-pressed="false"><span class="reg"><span>Ouvrir tous les morceaux</span><small>Sans attendre de gagner les étoiles.</small></span><u></u></button>
   <div class="reg"><span>Décalage des tuiles : <span id="vDeca">0 ms</span></span><div class="pas"><button id="decaM" aria-label="Moins">−</button><button id="decaZ">Remettre à 0</button><button id="decaP" aria-label="Plus">+</button></div><small>À monter seulement avec un casque Bluetooth, si les tuiles arrivent avant la musique.</small></div>
-  <p class="note">Musiques du domaine public, d'après les partitions de Mutopia, Noctave et des bibliothèques Humdrum. Piano : Salamander Grand, Alexander Holm.</p>
+  <p class="note">Musiques du domaine public, d'après les partitions de Mutopia, Noctave, MuseTrainer et des bibliothèques Humdrum. Piano : Salamander Grand, Alexander Holm.</p>
   <button class="gros" data-ferme>Fermer</button></div></section>
 
 <div class="vue" id="paysage"><p>Tourne ton téléphone à la verticale pour jouer.</p></div>
@@ -280,6 +281,7 @@ h1,h2,h3,.titre{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.1
 <script src="fond.js"></script>
 <script src="son.js"></script>
 <script src="danse.js"></script>
+<script src="decor.js"></script>
 <script src="jeu.js"></script>
 <script src="menus.js"></script>
 </body>

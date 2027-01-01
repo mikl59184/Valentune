@@ -27,6 +27,11 @@ const Danse=(()=>{
  const jp={g1:-62,g2:-22,g3:-10,d1:62,d2:22,d3:10,mg:'poing',md:'poing'},k0=p({...jp,y:.075,sg:-.3,sd:.3}),k1=p({...jp,x:-.04,y:.005,dos:-5,ep:5,ha:-9,tete:7,fgx:-.04,fdx:.12,fdl:.24,fda:20,sg:-.1,sd:1}),k3=p({...jp,x:-.05,y:0,dos:-13,ep:9,ha:-14,cou:-6,tete:4,fgx:-.04,fdx:.40,fdl:.60,fda:128,sg:-.1,sd:.18,g1:-80,g2:-40});
  PAS.cancan=alt([[1,k0],[1,k1],[1,k0],[1,k3]]);
  const CANCAN=[['groove'],['groove','pas'],['cancan','pas'],['cancan','genou','fete'],['cancan','saut','cancan','genou','fente']];
+ // sortilèges : la baguette dessine de grands arcs
+ const e1=p({x:.045,y:.06,dos:-7,ep:11,ha:-10,tete:10,g1:-74,g2:-98,g3:-104,mg:'ouverte',d1:46,d2:142,d3:164,md:'poing',sg:-.1,sd:.45}),e2=p({x:-.05,y:.01,dos:8,cam:-.012,ep:-14,ha:12,tete:-12,g1:-62,g2:-40,g3:-30,mg:'libre',d1:150,d2:176,d3:160,md:'poing',fdx:.16,sg:-.25,sd:.25}),e3=p({x:-.02,y:.05,dos:4,ep:-4,ha:4,tete:-16,g1:-96,g2:-128,g3:-140,mg:'ouverte',d1:44,d2:200,d3:226,md:'poing',sg:-.35,sd:.3}),e4=p({x:.02,y:.03,dos:-5,ep:6,ha:-6,tete:8,g1:-58,g2:44,g3:30,mg:'poing',d1:66,d2:22,d3:10,md:'poing',fdx:.15});
+ const ar0=p({y:.06,g1:-40,g2:-70,d1:40,d2:70,mg:'libre',md:'poing'}),ar1=p({x:-.045,y:0,dos:-13,ep:9,ha:-12,cou:-4,tete:5,fgx:-.04,fdx:.35,fdl:.27,fda:82,sg:-.1,sd:.22,g1:-120,g2:-138,g3:-126,mg:'ouverte',d1:122,d2:166,d3:160,md:'poing'});
+ PAS.sort=[[2,e1],[2,e2],[2,e3],[2,e4],[2,e1],[2,e2],[2,e4],[2,e2]];PAS.arabesque=alt([[2,ar0],[2,ar1]]);
+ const MAGIE=[['vague','sort'],['sort','vague'],['sort','arabesque','vague'],['sort','arabesque','ciel','pas'],['sort','arabesque','fente','ciel','genou']];
  const CHORE=[['hanches','vague','balancier'],['groove','vague','hanches','balancier'],['groove','pas','ciel','hanches','vague'],['ciel','fete','genou','pas','cheveux','fente'],['fente','saut','fete','genou','cheveux','ciel','pas']];
  const FINALE=c1.slice(),REPOS=p({...MH,x:-.03,y:.03,dos:4,ep:-6,ha:8,tete:-6,d1:24,d2:4,d3:0,fdx:.14,sg:-.15,sd:.35});FINALE[I.nrj]=.8;REPOS[I.nrj]=.25;
  // ---- choré complète d'un morceau, toujours la même pour un même morceau
@@ -36,7 +41,7 @@ const Danse=(()=>{
   pousse(-40,REPOS,0);
   P.parts.forEach((z,k)=>{ const fin=P.parts[k+1]?P.parts[k+1][0]:P.total,e=z[2];if(z[1]==='intro'){for(let b=0;b<fin-2;b+=4)pousse(b,b%8?mi(REPOS):REPOS,0,!b);return}
    const bpm=60/(P.b2t(z[0]+1)-P.b2t(z[0]));let u=1;while(60*u/bpm>.74)u/=2;while(60*u/bpm<.36)u*=2;const lent=e<=1?(60*u/bpm<.5?2:1.5):1;let un=true;
-   for(let b=z[0];b<fin-.4*u;){const C=(P.id==='galop'?CANCAN:CHORE)[e].filter(n=>n!==av),n=C[Math.floor(al()*C.length)];av=n;let L=PAS[n];if(al()<.5)L=L.map(([d,v])=>[d,mi(v)]);const tours=Math.max(1,Math.round(16/L.reduce((s,x)=>s+x[0],0)/lent));
+   for(let b=z[0];b<fin-.4*u;){const C=(P.id==='galop'?CANCAN:P.id==='fee'?MAGIE:CHORE)[e].filter(n=>n!==av),n=C[Math.floor(al()*C.length)];av=n;let L=PAS[n];if(al()<.5&&n!=='sort')L=L.map(([d,v])=>[d,mi(v)]);const tours=Math.max(1,Math.round(16/L.reduce((s,x)=>s+x[0],0)/lent));
     for(let r=0;r<tours;r++)for(const[d,v]of L){if(b>=fin-.4*u)break;pousse(b,v,e,un);un=false;ut=u;b+=d*u*lent}} });
   pousse(P.total+2,REPOS,0);pousse(P.total+60,REPOS,0);
   const D={T,V,F,P};ecrites.set(P,D);return D }
@@ -61,7 +66,7 @@ const Danse=(()=>{
   const lim=(hx,dy,a)=>{const w=Math.min(.45,Math.abs(hx-a[0]));return Math.sqrt((L1+L2)**2*.998-w*w)-a[1]+dy};let h=.548-V('y')+V('air');h=mini(h,lim(x-ch,-sh,ag),.018);h=mini(h,lim(x+ch,sh,ad),.018);
   J.b=[x,-h];const s=V('dos');J.c=dir(J.b,180-s,.262);J.m=mel(J.b,J.c,.5);J.m[0]+=V('cam');const e=V('ep')*rad,le=.080;J.u=[Math.cos(e),Math.sin(e)];J.v=[Math.cos(V('ha')*rad),Math.sin(V('ha')*rad)];
   J.eg=[J.c[0]-J.u[0]*le,J.c[1]-J.u[1]*le+.012];J.ed=[J.c[0]+J.u[0]*le,J.c[1]+J.u[1]*le+.012];J.hg=[x-ch,-h-sh];J.hd=[x+ch,-h+sh];
-  for(const c of'gd'){const o=c==='g'?ag:ad,q=J['h'+c],dx=o[0]-q[0],dy=o[1]-q[1],d=Math.max(.05,Math.hypot(dx,dy)),D=Math.min(d,L1+L2-1e-4),a=(L1*L1-L2*L2+D*D)/(2*D),k=Math.sqrt(Math.max(0,L1*L1-a*a))*clamp(V('s'+c),-1,1),t=a/D;J['ge'+c]=[q[0]+dx*t+dy/d*k,q[1]+dy*t-dx/d*k];J['ch'+c]=o;J['pi'+c]=V('f'+c+'a');J['le'+c]=doux(.07,.17,V('f'+c+'l')-V('air'));
+  for(const c of'gd'){const o=c==='g'?ag:ad,q=J['h'+c],dx=o[0]-q[0],dy=o[1]-q[1],d=Math.max(.05,Math.hypot(dx,dy)),D=Math.min(d,L1+L2-1e-4),a=(L1*L1-L2*L2+D*D)/(2*D),k=Math.sqrt(Math.max(0,L1*L1-a*a))*clamp(V('s'+c),-1,1),t=a/D;J['ge'+c]=[q[0]+dx*t+dy/d*k,q[1]+dy*t-dx/d*k];J['ch'+c]=o;J['pi'+c]=V('f'+c+'a');J['le'+c]=doux(.085,.125,V('f'+c+'l')-V('air'));
    const E=J['e'+c],C=J['co'+c]=dir(E,V(c+'1'),.152),P=J['po'+c]=dir(C,V(c+'2'),.140);J['ma'+c]=V(c+'3');J['mm'+c]=[V(c+'E'),V(c+'I'),V(c+'A'),V(c+'P')]}
   J.n=dir(J.c,180-(s*.5+V('cou')*.6),.052);J.t=dir(J.n,180-V('tete'),.052);J.at=V('tete');return J}
 
@@ -86,8 +91,9 @@ const Danse=(()=>{
   lou:{coif:'macarons',haut:'normal',pant:'jupe',manche:'courte',chaus:.18,c:{peau:R_,cheveux:T_,haut:J_,bas:V_,pied:T_,chaus:T_,acc:B_}},
   max:{coif:'casquette',haut:'ample',pant:'jogg',manche:'longue',capuche:1,vis:-1,c:{peau:R_,cheveux:J_,haut:T_,bas:V_,pied:J_,chaus:J_,acc:J_}},
   iris:{coif:'long',haut:'court',pant:'short',chaus:.62,c:{peau:R_,cheveux:O_,haut:V_,bas:T_,pied:J_,chaus:J_,acc:B_}},
+  fee:{coif:'long',haut:'normal',pant:'jupe',manche:'courte',chaus:.5,cape:1,baguette:1,c:{peau:R_,cheveux:J_,haut:'#c9a2ff',bas:V_,pied:T_,chaus:T_,acc:B_,cape:T_}},
   sam:{coif:'afro',haut:'normal',pant:'jogg',manche:'courte',bra:1,c:{peau:O_,cheveux:R_,haut:T_,bas:V_,pied:J_,chaus:J_,acc:B_}}};
- const QUI={elise:'val',canon:'iris',clair:'lou',turca:'max',campanella:'val',entertainer:'max','roi-montagne':'sam',orage:'val',gymno:'iris',bourdon:'lou',galop:'lou'};
+ const QUI={elise:'val',canon:'iris',clair:'lou',turca:'max',campanella:'val',entertainer:'max','roi-montagne':'sam',orage:'val',gymno:'iris',bourdon:'lou',galop:'lou',fee:'fee'};
  const AB=[.0265,.0245,.0195],AV=[.0195,.0205,.0125];
  const avant=(J,c)=>{membre(J['co'+c],J['po'+c],AV);main(J['po'+c],J['ma'+c],J['mm'+c])};
  const P={// morceaux du corps, chacun trace dans le chemin courant
@@ -123,23 +129,27 @@ const Danse=(()=>{
  function tube(c,f,a=1){ if(a<.02)return;q.beginPath();f();q.globalAlpha=a;q.strokeStyle=c;q.lineWidth=lt;q.stroke();q.strokeStyle='#fff';q.globalAlpha=a*.92;q.lineWidth=lb;q.stroke();
   q.globalCompositeOperation='destination-out';q.globalAlpha=a;q.fill();q.globalCompositeOperation='source-over';q.globalAlpha=a*fond_;q.fillStyle='#12033a';q.fill();if(teint>.01){q.globalAlpha=a*teint;q.fillStyle=c===J_?'#ff6a2a':c;q.fill()}q.globalAlpha=1 }
  const surCorps=(J,c)=>{const m=mel(J['co'+c],J['po'+c],.7),h=dir(J['po'+c],J['ma'+c],.03);let d=9;for(const o of[m,h]){for(let i=0;i<=4;i++){const b=mel(J.b,J.c,i/4);d=Math.min(d,Math.hypot(o[0]-b[0],o[1]-b[1])-(i>2?.075:.068))}d=Math.min(d,Math.hypot(o[0]-J.t[0],o[1]-J.t[1])-.05)}return 1-doux(.045,.095,d)};
- function danseuse(J,t){const C=t.c;
+ function danseuse(J,t){const C=t.c;if(t.baguette)J.mmd=[.04,.13,.11,.5];if(t.cape&&J.cp){tube(C.cape,()=>cape(J));if(fin){q.fillStyle='#ffe9b0';for(const[k,i,u,w,r]of ETO){const A=J.cp[k][i],B=J.cp[k+1][i],C_=i?J.cp[k][i-1]:J.eg,D_=i?J.cp[k+1][i-1]:J.c,a=mel(mel(C_,A,w),mel(D_,B,w),u);q.globalAlpha=.55;q.beginPath();rond(a,r);q.fill()}q.globalAlpha=1}}
   if(t.coif==='queue'||t.coif==='long')tube(C.cheveux,()=>P.cheveuxA(J,t));if(t.coif==='queue')tube(C.acc,()=>rond(mel(J.q[0],J.q[1],.2),.0165));
   tube(C.pied,()=>P.pieds(J,t));const nu=t.pant==='jupe'||t.pant==='short';if(nu)tube(C.peau,()=>P.jambesNues(J));if(t.chaus)tube(C.chaus,()=>P.chaus(J,t));
   tube(C.peau,()=>P.peau(J));if(t.bra)for(const c of'gd')bracelet(J,t,c,1);
   tube(C.bas,()=>P.bas(J,t));
   for(const c of'gd'){const a=J['le'+c];if(a>.02){if(nu){tube(C.peau,()=>jambeNue(J,c),a);if(t.chaus)tube(C.chaus,()=>chaus(J,t,c),a)}tube(C.pied,()=>{pied([J['ch'+c][0],J['ch'+c][1]+.012],J['pi'+c],1.3)},a);if(t.pant!=='jupe')tube(C.bas,()=>jambe(J,t,c),a);else tube(C.bas,()=>{jupe(J);bassin(J,t)},a)}}
-  tube(C.haut,()=>P.haut(J,t));if(t.coif==='afro'){tube(C.cheveux,()=>P.cheveux(J,t));tube(C.peau,()=>P.tete(J))}else{tube(C.peau,()=>P.tete(J));tube(C.cheveux,()=>P.cheveux(J,t))}if(t.coif==='casquette')tube(C.acc,()=>P.casq(J,t));
+  tube(C.haut,()=>P.haut(J,t));if(t.coif==='afro'){tube(C.cheveux,()=>P.cheveux(J,t));tube(C.peau,()=>P.tete(J))}else{tube(C.peau,()=>P.tete(J));tube(C.cheveux,()=>P.cheveux(J,t))}if(t.coif==='casquette')tube(C.acc,()=>P.casq(J,t));if(t.cape)tube(C.acc,()=>rond(px(J,J.c,0,.004),.0125));if(t.baguette)tube('#ffd98a',()=>membre(pointe(J,-.045),pointe(J,.155),[.0072,.0042],1,1,2));
   for(const c of'gd'){const a=surCorps(J,c);if(a>.02){tube(C.peau,()=>avant(J,c),a);if(t.bra)bracelet(J,t,c,a);if(t.manche==='longue')tube(C.haut,()=>manche(J,t,c,1),a)}} }
+ function cape(J){const[g,m,d]=J.cp,mi_=(a,b,y)=>[(a[0]+b[0])/2,Math.max(a[1],b[1])*.5+Math.min(a[1],b[1])*.5+y];lisse([px(J,J.c,-.030,-.030),[J.eg[0]-.022,J.eg[1]-.022],[J.eg[0]-.034,J.eg[1]+.020],g[0],g[1],g[2],mi_(g[2],m[2],-.014),[m[2][0],m[2][1]+.010],mi_(m[2],d[2],-.014),d[2],d[1],d[0],[J.ed[0]+.034,J.ed[1]+.020],[J.ed[0]+.022,J.ed[1]-.022],px(J,J.c,.030,-.030)])}
+ const ETO=[[0,0,.3,.6,.006],[0,1,.25,.3,.004],[0,1,.6,.7,.0065],[0,2,.2,.5,.005],[0,2,.7,.35,.004],[0,2,.5,.8,.006],[1,1,.45,.4,.005],[1,1,.8,.7,.0065],[1,2,.35,.3,.004],[1,2,.75,.55,.006],[1,2,.55,.85,.0045],[1,0,.75,.7,.005]];
+ // la baguette suit la main, mais se relève vers l'extérieur quand la main revient vers le corps
+ const pointe=(J,l)=>{const a=(J.mad-10)*rad,sx=Math.sin(a),cy=Math.cos(a),w=1.9*clamp(-sx*1.6,0,1)*clamp(cy*1.2+.4,0,1),vx=sx+.6*w,vy=cy-.8*w,n=Math.hypot(vx,vy)||1,b=dir(J.pod,J.mad,.026);return[b[0]+vx/n*l,b[1]+vy/n*l]};
  function bracelet(J,t,c,a){tube(t.c.acc,()=>membre(mel(J['co'+c],J['po'+c],.80),mel(J['co'+c],J['po'+c],.93),[.021,.020],.2,.2,2),a)}
- function ombre(J,t){P.cheveuxA(J,t);P.pieds(J,t);P.peau(J);if(t.pant==='jupe'||t.pant==='short'){P.jambesNues(J);if(t.chaus)P.chaus(J,t)}P.bas(J,t);P.haut(J,t);P.tete(J);P.cheveux(J,t);if(t.coif==='casquette')P.casq(J,t)}
+ function ombre(J,t){if(t.cape&&J.cp)cape(J);P.cheveuxA(J,t);P.pieds(J,t);P.peau(J);if(t.pant==='jupe'||t.pant==='short'){P.jambesNues(J);if(t.chaus)P.chaus(J,t)}P.bas(J,t);P.haut(J,t);P.tete(J);P.cheveux(J,t);if(t.coif==='casquette')P.casq(J,t)}
 
  // ---- état
  const cv=document.getElementById('danse'),x=cv.getContext('2d'),voile=document.getElementById('voile');let W=0,H=0,Q=1.5,niveau=0,op=0,opA=-1,voA=-1,tenue=TENUES.val,src='',tr=0,bA=0,echo=0,foule=0,h=400,sol=600,actif=false,pair=0,bb=0;
  const v=new Float32Array(N),v0=new Float32Array(N),v1_=new Float32Array(N),pre=new Float32Array(N),pre2=new Float32Array(N),of=new Float32Array(N),ov=new Float32Array(N);const OE=.30;let ot=9,OT=.75,neuf=true,dtA=.016;
- const cheve=Array.from({length:5},()=>[0,0,0,0]);let jb=0,hist=[],xa=null;
+ const cheve=Array.from({length:5},()=>[0,0,0,0]),PANS=Array.from({length:3},()=>Array.from({length:4},()=>[0,0,0,0])),LPAN=[.15,.16,.165];let jb=0,hist=[],xa=null;
  const petit=[2,4,8,16].map(k=>{const c=document.createElement('canvas');return{k,c,g:c.getContext('2d')}});
- function taille_(){W=innerWidth;H=innerHeight;Q=Math.min(devicePixelRatio||1,[1.5,1.25,1,1][niveau]);cv.width=Math.round(W*Q);cv.height=Math.round(H*Q);for(const o of petit){o.c.width=Math.ceil(cv.width/o.k);o.c.height=Math.ceil(cv.height/o.k)}sol=LY+16;h=Math.max(180,Math.min(sol-(ST+192),PW*1.24));voile.style.background=`radial-gradient(ellipse ${PW*.72}px ${h*.72}px at 50% ${sol-h*.52}px,#14033ce6,#14033cb0 45%,#14033c00)`}
+ function taille_(){W=innerWidth;H=innerHeight;Q=Math.min(devicePixelRatio||1,[1.5,1.25,1,1][niveau]);cv.width=Math.round(W*Q);cv.height=Math.round(H*Q);for(const o of petit){o.c.width=Math.ceil(cv.width/o.k);o.c.height=Math.ceil(cv.height/o.k)}sol=LY+16;h=Math.max(180,Math.min(sol-(ST+192),PW*1.24))*(tenue.cape?.93:1);voile.style.background=`radial-gradient(ellipse ${PW*.72}px ${h*.72}px at 50% ${sol-h*.52}px,#14033ce6,#14033cb0 45%,#14033c00)`}
  // ---- cheveux : une petite chaîne souple, avec un souffle de ventilateur de scène
  function souffle(J,dt,t){const a=J.at*rad,lg=tenue.coif==='long',b=lg?[J.t[0],J.t[1]-.02]:[J.t[0]+Math.sin(a)*.060,J.t[1]-Math.cos(a)*.060],w=Math.tanh(2.2*(Math.sin(t*.37+1)+.5*Math.sin(t*.83)));J.q=[b];const seg=lg?[.062,.060,.052,.02]:[.050,.075,.085,.070];
   if(neuf){let y=b[1];cheve.forEach((c,i)=>{c[0]=c[2]=b[0]-.03*i;c[1]=c[3]=y;y+=seg[Math.min(3,i)]})}
@@ -148,6 +158,13 @@ const Danse=(()=>{
    for(let z=0;z<3;z++)for(let i=1;i<5;i++){const A=cheve[i-1],c=cheve[i],dx=c[0]-A[0],dy=c[1]-A[1],d=Math.hypot(dx,dy)||1e-5,e=(d-seg[i-1])/d;if(i===1){c[0]-=dx*e;c[1]-=dy*e}else{c[0]-=dx*e*.6;c[1]-=dy*e*.6;A[0]+=dx*e*.4;A[1]+=dy*e*.4}}
    if(!lg){const c=cheve[1],tx=b[0]+Math.sign(w||1)*.034*Math.min(1,Math.abs(w)*2),ty=b[1]-.030;c[0]+=(tx-c[0])*.10;c[1]+=(ty-c[1])*.10}}
   for(let i=1;i<5;i++)J.q.push([cheve[i][0],cheve[i][1]]);J.q[0]=b }
+ function etoffe(J,dt,t,net){const A=[[J.eg[0]-.020,J.eg[1]-.006],[J.c[0],J.c[1]+.01],[J.ed[0]+.020,J.ed[1]-.006]],w=Math.sin(t*.43+.6)+.4*Math.sin(t*1.1);
+  PANS.forEach((C,k)=>{const b=A[k],o=k-1;if(net)C.forEach((c,i)=>{c[0]=c[2]=b[0]+o*.03*i;c[1]=c[3]=b[1]+.155*i});
+   const n=Math.max(1,Math.min(6,Math.round(dt*120))),s=dt/n;for(let r=0;r<n;r++){const f=(r+1)/n;C[0][0]+=(b[0]-C[0][0])*f;C[0][1]+=(b[1]-C[0][1])*f;
+    for(let i=1;i<4;i++){const c=C[i],vx=(c[0]-c[2])*.955,vy=(c[1]-c[3])*.955;c[2]=c[0];c[3]=c[1];c[0]+=vx+(o*2.1+w*.75+.35*Math.sin(t*3.1+i*1.3+k))*s*s;c[1]+=vy+3.5*s*s}
+    for(let z=0;z<3;z++)for(let i=1;i<4;i++){const a=C[i-1],c=C[i],dx=c[0]-a[0],dy=c[1]-a[1],d=Math.hypot(dx,dy)||1e-5,e=(d-LPAN[i-1])/d;if(i===1){c[0]-=dx*e;c[1]-=dy*e}else{c[0]-=dx*e*.6;c[1]-=dy*e*.6;a[0]+=dx*e*.4;a[1]+=dy*e*.4}}}});
+  J.cp=PANS.map(C=>[1,2,3].map(i=>[C[i][0],Math.min(-.055,C[i][1])])) }
+ const plat=cp=>cp.flat(2),relief=(w,o)=>[0,1,2].map(k=>[0,1,2].map(i=>[w[o+k*6+i*2],w[o+k*6+i*2+1]]));
  // ---- public : silhouettes préparées une fois, puis simplement balancées
  let gens=null,panne=false;const alea=(s=>()=>(s=(s*16807)%2147483647)/2147483647);
  function public_(){ gens=[];const al=alea(731),kh=H/852,T=['val','max','iris','sam','lou'],po=[f1,c1,f2,mi(f1),w1,mi(c1),mi(w1)];
@@ -161,19 +178,29 @@ const Danse=(()=>{
  function faisceaux(n,t){if(!public_.f||n<.01)return;x.globalCompositeOperation='destination-over';public_.f.forEach((c,i)=>{x.setTransform(Q,0,0,Q,0,0);x.translate(PX+PW*(.14+.36*i),H*.86);x.rotate((i-1)*.26+.20*Math.sin(t*.9+i*2.1));x.globalAlpha=n*(S.doux?.3:.62);x.drawImage(c,-PW*.24,-H*.80,PW*.48,H*.82)});x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
  // ---- halo : la même image, réduite puis agrandie plusieurs fois
  function lueur(a){let s=cv;for(const o of petit){o.g.globalCompositeOperation='copy';o.g.drawImage(s,0,0,o.c.width,o.c.height);s=o.c}for(let i=2;i>=1;i--){const o=petit[i];o.g.globalCompositeOperation='lighter';o.g.globalAlpha=.9;o.g.drawImage(petit[i+1].c,0,0,o.c.width,o.c.height);o.g.globalAlpha=1}x.globalCompositeOperation='lighter';x.globalAlpha=a;x.drawImage(petit[1].c,0,0,cv.width,cv.height);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ // ---- la baguette laisse un ruban de lumière et des paillettes qui retombent
+ let ruban=[],grains=[],etoile=null;
+ function sortilege(J,dt,t,k,e){const p0=pointe(J,.165),X=OX/Q+p0[0]*h,Y=OY/Q+p0[1]*h,av=ruban[ruban.length-1],v=av?Math.hypot(X-av.x,Y-av.y)/Math.max(.004,dt):0;
+  if(!etoile){etoile=document.createElement('canvas');etoile.width=etoile.height=64;const z=etoile.getContext('2d'),d=z.createRadialGradient(32,32,0,32,32,30);d.addColorStop(0,'#fff');d.addColorStop(.14,'#fff3c4');d.addColorStop(.4,'#ffc96a55');d.addColorStop(1,'#ffc96a00');z.fillStyle=d;z.fillRect(0,0,64,64);z.fillStyle='#fffdf0';z.beginPath();for(let i=0;i<8;i++){const a=i*.7854,r=i%2?4:26;z.lineTo(32+Math.cos(a)*r,32+Math.sin(a)*r)}z.fill()}
+  if(av&&v>h*14)ruban=[];ruban.push({x:X,y:Y,t});while(ruban.length>1&&t-ruban[0].t>1.15)ruban.shift();
+  x.setTransform(Q,0,0,Q,0,0);x.globalCompositeOperation='lighter';x.lineCap='round';const n=ruban.length,C=['#8f6bff','#ff6fd6','#ffc96a','#fff6d0'];
+  if(n>2)for(let w=0;w<2;w++)for(let i=2;i<n;i++){const a=ruban[i-2],b=ruban[i-1],c=ruban[i],f=1-(t-c.t)/1.15;if(f<=0)continue;x.globalAlpha=(w?1:.30)*Math.pow(f,1.5);x.strokeStyle=C[Math.min(3,Math.floor(f*4))];x.lineWidth=(w?4.2:17)*(.25+.75*f)*Math.max(.8,h/474);x.beginPath();x.moveTo((a.x+b.x)/2,(a.y+b.y)/2);x.quadraticCurveTo(b.x,b.y,(b.x+c.x)/2,(b.y+c.y)/2);x.stroke()}
+  const q=dt*(5+Math.min(46,v*.055))*(niveau?.5:1)*(S.doux?.5:1);for(let i=0;i<4&&Math.random()<q-i;i++)if(grains.length<90)grains.push({x:X+(Math.random()-.5)*6,y:Y+(Math.random()-.5)*6,vx:(Math.random()-.5)*46,vy:-12-Math.random()*26,t:0,d:.8+Math.random()*.9,s:5+Math.random()*11,r:Math.random()*3});
+  for(let i=grains.length-1;i>=0;i--){const g=grains[i];g.t+=dt;if(g.t>g.d){grains.splice(i,1);continue}g.vy+=70*dt;g.vx*=1-dt*.9;g.x+=g.vx*dt;g.y+=g.vy*dt;const f=1-g.t/g.d,s=g.s*(.5+.5*f);x.globalAlpha=f*(.65+.35*Math.sin(t*16+g.r*9));x.drawImage(etoile,g.x-s/2,g.y-s/2,s,s)}
+  const s=h*(.105+.035*k*k+.012*Math.sin(t*9));x.globalAlpha=.95;x.translate(X,Y);x.rotate(t*.7);x.drawImage(etoile,-s/2,-s/2,s,s);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over' }
  const ECHO=['#ff3fb4','#c23fff','#7b4bff','#2f8bff','#19f0ff'];
  function lisHist(t){let i=hist.length-1;while(i>0&&hist[i-1].t>t)i--;const B=hist[i],A=hist[i-1]||B,u=A===B?0:clamp((t-A.t)/(B.t-A.t),0,1),w=new Float32Array(B.v.length);for(let j=0;j<w.length;j++)w[j]=A.v[j]+(B.v[j]-A.v[j])*u;return w}
  function source(id,b,t,o){return id==='repos'?repos(t,o):id==='final'?finale(t,o):courbe(ecris_(G.part),b,o)}
 
  // la même danseuse, en dessin fixe, pour une pochette
  function affiche(pas,i,qui,k,ox,oy,fond){const sv=[q,K,OX,OY,fin],r=v=>+v.toFixed(1);let d='',o='',c='',l=0,n=0;q={beginPath(){d='';n=0},moveTo(x,y){d+=`M${r(x)} ${r(y)}`;l=1},lineTo(x,y){d+=`${l?'L':' '}${r(x)} ${r(y)}`;l=0},closePath(){d+='Z'},ellipse(x,y,a,b){d+=`M${r(x-a)} ${r(y)}a${r(a)} ${r(b)} 0 1 0 ${r(2*a)} 0a${r(a)} ${r(b)} 0 1 0 ${r(-2*a)} 0Z`},set strokeStyle(v){if(v!=='#fff')c=v},stroke(){if(!n++)o+=`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".3" stroke-width="15"/><path d="${d}" fill="${fond}" stroke="${c}" stroke-width="7.5" style="paint-order:stroke"/><path d="${d}" fill="${fond}" stroke="#fff" stroke-width="2.8" style="paint-order:stroke"/>`},fill(){}};
-  K=k;OX=ox;OY=oy;fin=0;try{const J=squelette(PAS[pas][i][1]),b=J.t;J.q=[0,1,2,3,4].map(z=>[b[0]-.04*z,b[1]+.02*z]);danseuse(J,TENUES[qui])}finally{[q,K,OX,OY,fin]=sv}return o}
+  K=k;OX=ox;OY=oy;fin=0;try{const J=squelette(PAS[pas][i][1]),b=J.t;J.q=[0,1,2,3,4].map(z=>TENUES[qui].coif==='long'?[b[0]-.006*z*z,b[1]-.02+.058*z]:[b[0]-.04*z,b[1]+.02*z]);if(TENUES[qui].cape)J.cp=[-1,0,1].map(o=>[1,2,3].map(i=>[(o<0?J.eg[0]:o?J.ed[0]:J.c[0])+o*(.02+.045*i)+.012*i*i,J.c[1]+.155*i]));danseuse(J,TENUES[qui])}finally{[q,K,OX,OY,fin]=sv}return o}
  return{affiche,
   get actif(){return actif},get visible(){return op>.02},niveau:()=>niveau,
   // l'appareil fatigue : on allège d'abord la danse, jamais le jeu
   allege(){if(!actif||niveau>=3)return false;niveau++;S.dn=niveau;sauve();if(niveau===3)actif=false;taille_();return true},
   taille:()=>{gens=null;taille_()},
-  debut(id){if(S.dn&&niveau<S.dn){niveau=Math.min(2,S.dn);taille_()}tenue=TENUES[QUI[id]||'val'];hist=[];neuf=true;if(niveau<3)actif=S.danse!==false;if(actif&&!gens)public_()},
+  debut(id){ruban=[];grains=[];if(S.dn&&niveau<S.dn){niveau=Math.min(2,S.dn);taille_()}tenue=TENUES[QUI[id]||'val'];hist=[];neuf=true;if(W)taille_();if(niveau<3)actif=S.danse!==false;if(actif&&!gens)public_()},
   reglage(){actif=S.danse!==false;if(actif)niveau=S.dn=0;taille_()},
   etat:()=>({panne,v,src,echo,foule,op,h,sol,J:Danse.J,niveau}),
   image(dt,t){if(panne)return;try{this.trace(dt,t)}catch(e){panne=true;actif=false;cv.style.opacity=voile.style.opacity=0;console.warn('danse',e)}},
@@ -190,18 +217,18 @@ const Danse=(()=>{
    const debut_=neuf;if(neuf){ot=9;of.fill(0);ov.fill(0)}else if(id!==src||mus&&Math.abs(bT-bA)>1.2){const d=.03;source(id,mus?bT-d*(G.taux||1)*2.2:bT,t-d,v0);ot=0;OT=mus?.8:.65;for(let i=0;i<N;i++){of[i]=pre[i]-v[i];if(i>=I.g1&&i<=I.d3)of[i]=pres(of[i],0);const a=(pre[i]-pre2[i])/dtA,b=(v[i]-v0[i])/d;const l=i>=I.dos&&i<=I.d3&&i!==I.cam?420:i>=I.gE?6:1.2;ov[i]=clamp((a-b)*OE,-l,l);of[i]+=b*dt}}
    if(ot<OT){ot+=dt;const s=clamp(ot/OT,0,1),s2=s*s,s3=s2*s,A=2*s3-3*s2+1,w=clamp(ot/OE,0,1),B=w*(1-w)*(1-w);for(let i=0;i<N;i++)v[i]+=of[i]*A+ov[i]*B}
    src=id;bA=bT;pre2.set(pre);pre.set(v);if(debut_)pre2.set(v);dtA=Math.max(.004,dt);
-   const J=squelette(v);if(neuf)for(let i=0;i<70;i++){souffle(J,.016,t-1.12+i*.016);neuf=false}souffle(J,dt,t);const jc=-(v[I.x]-(xa===null?v[I.x]:xa))/dtA*.10;xa=v[I.x];jb+=(clamp(jc,-.06,.06)-jb)*Math.min(1,dt*7);J.jb=jb;Danse.J=J;
+   const J=squelette(v);if(neuf)for(let i=0;i<70;i++){souffle(J,.016,t-1.12+i*.016);neuf=false}souffle(J,dt,t);if(tenue.cape)etoffe(J,dt,t,debut_);const jc=-(v[I.x]-(xa===null?v[I.x]:xa))/dtA*.10;xa=v[I.x];jb+=(clamp(jc,-.06,.06)-jb)*Math.min(1,dt*7);J.jb=jb;Danse.J=J;
    // passages forts : les traînées se déploient ; final : le public monte
    let fo=0,pu=0;if(mus||mode==='final'){const P=G.part,z=P.zone(bT),mx=P.mx||(P.mx=Math.max(...P.parts.map(o=>o[2])));e=v[I.nrj];fo=mus&&z[2]===mx?1:0;
-    if(G.mode==='infini')pu=G.seg>=4?1:0;else if(G.tour>0)pu=1;else{if(P.pu===undefined){const L=P.parts.filter(o=>o[1]!=='end'),d=L[L.length-1];P.pu=Math.max(d[0],P.fin-40)}pu=bT>=P.pu||mode==='final'?1:0}if(mode==='final')e=1}else pu=foule>.02&&mode!=='compte'?foule:G&&G.tour>0?1:0;
+    if(G.mode==='infini')pu=G.seg>=4?1:0;else if(G.tour>0)pu=1;else{if(P.pu===undefined){const L=P.parts.filter(o=>o[1]!=='end'),d=L[L.length-1];P.pu=Math.max(d[0],P.fin-40)}pu=bT>=P.pu||mode==='final'?1:0}if(mode==='final')e=1}else pu=foule>.02&&mode!=='compte'?foule:G&&G.tour>0?1:0;if(G&&G.m&&G.m.decor)pu=0;
    echo+=(fo-echo)*(1-Math.exp(-dt*(fo?1.5:1.1)));foule+=clamp(pu-foule,-dt*.7,dt*.42);
-   const m=new Float32Array(N+9);m.set(v);for(let i=1;i<5;i++){m[N+2*i-2]=J.q[i][0];m[N+2*i-1]=J.q[i][1]}m[N+8]=jb;hist.push({t,v:m});while(hist.length>2&&hist[1].t<t-.9)hist.shift();
+   const m=new Float32Array(N+9+(tenue.cape?18:0));if(tenue.cape)m.set(plat(J.cp),N+9);m.set(v);for(let i=1;i<5;i++){m[N+2*i-2]=J.q[i][0];m[N+2*i-1]=J.q[i][1]}m[N+8]=jb;hist.push({t,v:m});while(hist.length>2&&hist[1].t<t-.9)hist.shift();
    // dessin
    x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.clearRect(0,0,cv.width,cv.height);q=x;K=h*Q;OX=(PX+PW/2)*Q;OY=sol*Q;x.lineJoin='round';
-   if(echo>.02){fin=0;const nb=niveau?3:5,pas=.075*(.4+.6*echo);for(let i=nb;i>=1;i--){const w=lisHist(t-i*pas*(niveau?1.5:1)),j=squelette(w);const a=j.at*rad;j.q=[tenue.coif==='long'?[j.t[0],j.t[1]-.02]:[j.t[0]+Math.sin(a)*.06,j.t[1]-Math.cos(a)*.06]];for(let k=0;k<4;k++)j.q.push([w[N+2*k],w[N+2*k+1]]);j.jb=w[N+8];
+   if(echo>.02){fin=0;const nb=niveau?3:5,pas=.075*(.4+.6*echo);for(let i=nb;i>=1;i--){const w=lisHist(t-i*pas*(niveau?1.5:1)),j=squelette(w);const a=j.at*rad;j.q=[tenue.coif==='long'?[j.t[0],j.t[1]-.02]:[j.t[0]+Math.sin(a)*.06,j.t[1]-Math.cos(a)*.06]];for(let k=0;k<4;k++)j.q.push([w[N+2*k],w[N+2*k+1]]);j.jb=w[N+8];if(tenue.cape)j.cp=relief(w,N+9);
      const A=echo*(1-.12*i),c=ECHO[niveau?Math.min(4,i*2-2):i-1];x.beginPath();ombre(j,tenue);x.globalAlpha=A*.85;x.strokeStyle=c;x.lineWidth=2.6*Q;x.stroke();x.globalCompositeOperation='destination-out';x.globalAlpha=A*.86;x.fill();x.globalCompositeOperation='source-over';x.globalAlpha=A*.44;x.fillStyle=c;x.fill()}x.globalAlpha=1}
    fin=1;const T=h/474;lt=5.2*Q*Math.max(.8,T);lb=1.9*Q*Math.max(.8,T);fond_=.50+.10*echo;teint=.16*echo;danseuse(J,tenue);
-   if(niveau<2)lueur(.85);
+   if(niveau<2)lueur(.85);if(tenue.baguette)sortilege(J,dt,t,mus?1-(bT-Math.floor(bT)):.3,e);
    if(foule>.004){faisceaux(doux(0,1,foule),t);dessinePublic(foule,bt,e,0);dessinePublic(foule,bt,e,1)}
    } }
 })();

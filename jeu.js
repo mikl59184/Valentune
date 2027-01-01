@@ -21,7 +21,7 @@ const sonde=document.createElement('div');sonde.style.cssText='position:fixed;vi
 let qual=Math.min(devicePixelRatio||1,2);
 function taille(){ W=innerWidth;H=innerHeight;R=qual;cv.width=Math.round(W*R);cv.height=Math.round(H*R);Fond.taille(W,H);
  const c=getComputedStyle(sonde);ST=parseFloat(c.paddingTop)||0;SB=parseFloat(c.paddingBottom)||0;
- PW=Math.min(W,H*.62);PX=(W-PW)/2;LW=PW/4;LY=Math.round((H-SB)*.775);tuiles();Danse.taille();if(window.placeLogo)placeLogo() }
+ PW=Math.min(W,H*.62);PX=(W-PW)/2;LW=PW/4;LY=Math.round((H-SB)*.775);tuiles();Danse.taille();Decor.taille();if(window.placeLogo)placeLogo() }
 const toile=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*R);c.height=Math.ceil(h*R);const x=c.getContext('2d');x.scale(R,R);c.w=w;c.h=h;return[c,x]};
 function rr(x,a,b,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 const SP={}, PAD=22; let PEAU=[];
@@ -57,7 +57,7 @@ async function lancer(o){ // o : {m, n, mode, r, but, defi}
  try{ await Promise.all([Son.charge(o.m),Son.chargePiano()]) }catch(e){ $('cTxt').textContent='Pas de réseau. Réessaie dans un instant.'; setTimeout(()=>{$('charge').classList.remove('on');if(j===etude)accueil()},1900); return }
  if(j!==etude)return; $('charge').classList.remove('on'); Son.net();
  const r=o.r||{}; G={o,m:MOR[o.m],dif:o.n,mode:o.mode||'parcours',r,but:o.but||null,tour:0,base:r.eclair?TAUX[1]:1,taux:r.eclair?TAUX[1]:1,score:0,serie:0,maxS:0,combo:0,touches:0,parf:0,bien:0,vie:!r.seule&&o.mode!=='detente',repris:false,eto:0,cou:0,zone:'',cd:9,duree:0,ecart:0,credit:{t:0,p:0},fini:false,part:Son.prendre(o.m)};
- parts=[];ondes=[];pops=[];traces=[]; tuiles(); Danse.debut(o.m); G.dec=decal();G.lent=latence()>.045; S.dernier=o.m;S.st.parties++;sauve();
+ parts=[];ondes=[];pops=[];traces=[]; tuiles(); Danse.debut(o.m);Decor.debut(); G.dec=decal();G.lent=latence()>.045; S.dernier=o.m;S.st.parties++;sauve();
  G.guide=S.gd<3||S.bas?1:0;if(G.guide&&S.gd<3){S.gd++;sauve()}
  if(G.mode==='infini'){G.seg=0;G.file=o.file;segment(0,Son.ctx.currentTime+.1)} else {G.t=monte(0,1e9);va('jeu');Son.joue(0,G.taux)}
 }
@@ -138,7 +138,7 @@ function image(ms){ requestAnimationFrame(image);const dt=Math.min(.05,(ms-dern)
  else if(mode==='final'){const u=tic-G.tFin;if(Math.floor(u/.17)>G.nb&&u<2.1){G.nb++;const x=PX+PW*(.12+.76*Math.random()),y=H*(.14+.42*Math.random());ondes.push({x,y,t:0,c:['25,240,255','255,60,180','255,220,80'][G.nb%3]});eclats(x,y,30,3,1.5);if(G.nb%3===0)boum(.22,['25,240,255','255,60,180','255,220,80'][G.nb%9/3|0])}if(u>2.5)termine(true)}
  if(G&&(mode==='jeu'||mode==='bande'||mode==='final')){const v=G.part.zone(bT)[2];e=[.2,.35,.6,.78,1][v];const fr=((bT%1)+1)%1;k=bT<0||mode==='bande'?0:Math.exp(-fr*4.2)*[.2,.4,.75,.9,1][v]}
  else if(mode!=='compte'&&mode!=='pause'&&mode!=='rate'){k=.3*Math.exp(-((tic*2.1)%1)*3);e=.45}
- Fond.dessine(tic,k,e,S.doux?.35:1,dt);Danse.image(dt,tic);
+ Fond.dessine(tic,k,e,S.doux?.35:1,dt);Decor.image(dt,tic);Danse.image(dt,tic);
  g.setTransform(R,0,0,R,0,0);g.clearRect(0,0,W,H);
  if(G&&(mode==='jeu'||mode==='bande'||mode==='compte'||mode==='final'||mode==='rate'||mode==='pause'))scene(dt,k,e);
  doigts(dt);particules(dt);

@@ -26,18 +26,20 @@ const Son={ctx:null,piano:null,part:null,actuel:null,gp:1,surArret:null,
  // deux morceaux décodés au maximum : au-delà, un téléphone manque vite de mémoire
  cache:new Map(),
  charge(id){ this.init(); let e=this.cache.get(id); if(e){this.cache.delete(id);this.cache.set(id,e);return e.p}
-  e={}; e.p=Promise.all([this.lis('audio/'+id+'.mp3').then(b=>this.dec1(b)),fetch('audio/'+id+'.json').then(r=>{if(!r.ok)throw Error(id);return r.json()})]).then(([b,j])=>{Object.assign(e,{b,z:this.zero(b),part:new Partition(j),ok:true});return e}).catch(x=>{this.cache.delete(id);throw x});
+  e={}; e.p=Promise.all([this.lis('audio/'+id+'.mp3').then(b=>this.dec1(b)),fetch('audio/'+id+'.json').then(r=>{if(!r.ok)throw Error(id);return r.json()})]).then(async([b,j])=>{if(j.son==='celesta')await this.chargeCel();Object.assign(e,{b,z:this.zero(b),part:new Partition(j),ok:true});return e}).catch(x=>{this.cache.delete(id);throw x});
   this.cache.set(id,e); this.menage(id); return e.p },
  menage(garde){for(const k of[...this.cache.keys()]){if(this.cache.size<=2)break;if(k!==garde&&k!==this.actuel)this.cache.delete(k)}},
  pret(id){const e=this.cache.get(id);return !!(e&&e.ok&&this.piano)},
+ // deuxième instrument : le célesta, chargé seulement par les morceaux qui le demandent
+ cel:null,chargeCel(){return this.pCel||(this.pCel=this.lis('audio/celesta.mp3').then(b=>this.dec1(b)).then(b=>{this.zC=this.zero(b);this.cel=b}).catch(e=>{this.pCel=null;throw e}))},
  prendre(id){const e=this.cache.get(id);this.actuel=id;this.fond=e.b;this.zF=e.z;this.part=e.part;this.gp=e.part.gp||1;return e.part},
  // un top très court en tête de fichier donne le zéro exact, quel que soit le navigateur
  zero(b){const d=b.getChannelData(0),n=Math.floor(b.sampleRate*.2);let m=0,k=0;for(let i=0;i<n;i++){const v=Math.abs(d[i]);if(v>m){m=v;k=i}}return k/b.sampleRate+.2-.0004},
  reveil(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}this.init();if(this.ctx.state!=='running')return this.ctx.resume().catch(()=>{})},
  voix:[],
  note(m,v,quand=0,taux=1){ if(!this.piano)return; const c=this.ctx,t=Math.max(quand,c.currentTime);let k=0;for(let i=1;i<KEYS.length;i++)if(Math.abs(KEYS[i]-m)<Math.abs(KEYS[k]-m))k=i;
-  const s=c.createBufferSource(),g=c.createGain();s.buffer=this.piano;s.playbackRate.value=2**((m-KEYS[k])/12)*taux;
-  g.gain.setValueAtTime(Math.pow(v,1.5)*this.gp,t);g.gain.setTargetAtTime(0,t+1.05,.26);s.connect(g).connect(this.gPiano);s.start(t,this.zP+k*CASE,2.6);
+  const cl=this.cel&&this.part&&this.part.son==='celesta',s=c.createBufferSource(),g=c.createGain();s.buffer=cl?this.cel:this.piano;s.playbackRate.value=2**((m-KEYS[k])/12)*taux;
+  g.gain.setValueAtTime(Math.pow(v,1.5)*this.gp,t);g.gain.setTargetAtTime(0,t+1.05,.26);s.connect(g).connect(this.gPiano);s.start(t,(cl?this.zC:this.zP)+k*CASE,2.6);
   const o={g,t,m,s};s.onended=()=>{const i=this.voix.indexOf(o);if(i>=0)this.voix.splice(i,1)};
   for(const x of this.voix)if(x.m===m&&x.t<t-.01)x.g.gain.setTargetAtTime(0,t,.03);
   this.voix.push(o);if(this.voix.length>28){const x=this.voix.shift();x.g.gain.cancelScheduledValues(0);x.g.gain.setTargetAtTime(0,c.currentTime,.03)} },
