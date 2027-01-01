@@ -32,6 +32,7 @@ const Danse=(()=>{
  const ar0=p({y:.06,g1:-40,g2:-70,d1:40,d2:70,mg:'libre',md:'poing'}),ar1=p({x:-.045,y:0,dos:-13,ep:9,ha:-12,cou:-4,tete:5,fgx:-.04,fdx:.35,fdl:.27,fda:82,sg:-.1,sd:.22,g1:-120,g2:-138,g3:-126,mg:'ouverte',d1:122,d2:166,d3:160,md:'poing'});
  PAS.sort=[[2,e1],[2,e2],[2,e3],[2,e4],[2,e1],[2,e2],[2,e4],[2,e2]];PAS.arabesque=alt([[2,ar0],[2,ar1]]);
  const MAGIE=[['vague','sort'],['sort','vague'],['sort','arabesque','vague'],['sort','arabesque','ciel','pas'],['sort','arabesque','fente','ciel','genou']];
+ const SORCIER=[['vague','sort'],['sort','balancier'],['sort','groove','pas'],['sort','pas','ciel','fente'],['sort','fente','saut','ciel','genou']];
  const CHORE=[['hanches','vague','balancier'],['groove','vague','hanches','balancier'],['groove','pas','ciel','hanches','vague'],['ciel','fete','genou','pas','cheveux','fente'],['fente','saut','fete','genou','cheveux','ciel','pas']];
  const FINALE=c1.slice(),REPOS=p({...MH,x:-.03,y:.03,dos:4,ep:-6,ha:8,tete:-6,d1:24,d2:4,d3:0,fdx:.14,sg:-.15,sd:.35});FINALE[I.nrj]=.8;REPOS[I.nrj]=.25;
  // ---- choré complète d'un morceau, toujours la même pour un même morceau
@@ -41,7 +42,7 @@ const Danse=(()=>{
   pousse(-40,REPOS,0);
   P.parts.forEach((z,k)=>{ const fin=P.parts[k+1]?P.parts[k+1][0]:P.total,e=z[2];if(z[1]==='intro'){for(let b=0;b<fin-2;b+=4)pousse(b,b%8?mi(REPOS):REPOS,0,!b);return}
    const bpm=60/(P.b2t(z[0]+1)-P.b2t(z[0]));let u=1;while(60*u/bpm>.74)u/=2;while(60*u/bpm<.36)u*=2;const lent=e<=1?(60*u/bpm<.5?2:1.5):1;let un=true;
-   for(let b=z[0];b<fin-.4*u;){const C=(P.id==='galop'?CANCAN:P.id==='fee'?MAGIE:CHORE)[e].filter(n=>n!==av),n=C[Math.floor(al()*C.length)];av=n;let L=PAS[n];if(al()<.5&&n!=='sort')L=L.map(([d,v])=>[d,mi(v)]);const tours=Math.max(1,Math.round(16/L.reduce((s,x)=>s+x[0],0)/lent));
+   for(let b=z[0];b<fin-.4*u;){const C=(({galop:CANCAN,fee:MAGIE,sorcier:SORCIER}[P.id]||CHORE))[e].filter(n=>n!==av),n=C[Math.floor(al()*C.length)];av=n;let L=PAS[n];if(al()<.5&&n!=='sort')L=L.map(([d,v])=>[d,mi(v)]);const tours=Math.max(1,Math.round(16/L.reduce((s,x)=>s+x[0],0)/lent));
     for(let r=0;r<tours;r++)for(const[d,v]of L){if(b>=fin-.4*u)break;pousse(b,v,e,un);un=false;ut=u;b+=d*u*lent}} });
   pousse(P.total+2,REPOS,0);pousse(P.total+60,REPOS,0);
   const D={T,V,F,P};ecrites.set(P,D);return D }
@@ -92,8 +93,9 @@ const Danse=(()=>{
   max:{coif:'casquette',haut:'ample',pant:'jogg',manche:'longue',capuche:1,vis:-1,c:{peau:R_,cheveux:J_,haut:T_,bas:V_,pied:J_,chaus:J_,acc:J_}},
   iris:{coif:'long',haut:'court',pant:'short',chaus:.62,c:{peau:R_,cheveux:O_,haut:V_,bas:T_,pied:J_,chaus:J_,acc:B_}},
   fee:{coif:'long',haut:'normal',pant:'jupe',manche:'courte',chaus:.5,cape:1,baguette:1,c:{peau:R_,cheveux:J_,haut:'#c9a2ff',bas:V_,pied:T_,chaus:T_,acc:B_,cape:T_}},
+  mage:{coif:'queue',haut:'normal',pant:'large',manche:'courte',cape:1,baguette:1,c:{peau:R_,cheveux:O_,haut:J_,bas:T_,pied:V_,chaus:V_,acc:B_,cape:'#ff6fd6'}},
   sam:{coif:'afro',haut:'normal',pant:'jogg',manche:'courte',bra:1,c:{peau:O_,cheveux:R_,haut:T_,bas:V_,pied:J_,chaus:J_,acc:B_}}};
- const QUI={elise:'val',canon:'iris',clair:'lou',turca:'max',campanella:'val',entertainer:'max','roi-montagne':'sam',orage:'val',gymno:'iris',bourdon:'lou',galop:'lou',fee:'fee'};
+ const QUI={elise:'val',canon:'iris',clair:'lou',turca:'max',campanella:'val',entertainer:'max','roi-montagne':'sam',orage:'val',gymno:'iris',bourdon:'lou',galop:'lou',fee:'fee',sorcier:'mage'};
  const AB=[.0265,.0245,.0195],AV=[.0195,.0205,.0125];
  const avant=(J,c)=>{membre(J['co'+c],J['po'+c],AV);main(J['po'+c],J['ma'+c],J['mm'+c])};
  const P={// morceaux du corps, chacun trace dans le chemin courant

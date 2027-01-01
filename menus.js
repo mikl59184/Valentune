@@ -10,7 +10,7 @@ const liste=()=>S.secret?[...MORCEAUX,SECRET]:MORCEAUX, niv=m=>m.expert?2:S.n;
 const etoiles=()=>maxDe(S,'e'), ouvert=m=>m.expert?!!S.secret:S.tout||etoiles()>=m.etoiles, meilleur=(id,n)=>(S.best[id]||{})[n]||{s:0,e:0,c:0};
 function niveau(x=S.xp){let n=1,b=250;while(x>=b){x-=b;n++;b=250+(n-1)*180}return{n,x,b,nom:TITRES[Math.min(TITRES.length,n)-1]}}
 const suiteJour=()=>S.jour.fait===jourDe()||S.jour.fait===hier()?S.jour.suite:0;
-function defiDuJour(){const d=jourDe();let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const R=['miroir','nuit','fantome','eclair','vagues','seule'],r=R[(h>>>3)%R.length],J=d<'2027-01-02'?MORCEAUX.filter(z=>z.id!=='fee'):MORCEAUX,m=J[(h>>>7)%J.length];return{id:'jour',nom:REGLES[r].nom,m:m.id,n:S.n,r:{[r]:1},but:{t:'finir'},txt:`Termine « ${m.nom} ». ${REGLES[r].txt}`}}
+function defiDuJour(){const d=jourDe();let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const R=['miroir','nuit','fantome','eclair','vagues','seule'],r=R[(h>>>3)%R.length],J=d<'2027-01-02'?MORCEAUX.filter(z=>z.id!=='fee'&&z.id!=='sorcier'):MORCEAUX,m=J[(h>>>7)%J.length];return{id:'jour',nom:REGLES[r].nom,m:m.id,n:S.n,r:{[r]:1},but:{t:'finir'},txt:`Termine « ${m.nom} ». ${REGLES[r].txt}`}}
 function suggestion(){const L=MORCEAUX.filter(ouvert);return L.find(m=>meilleur(m.id,S.n).e<3)||L.find(m=>meilleur(m.id,S.n).c<3)||L[Math.floor(Math.random()*L.length)]}
 const melange=()=>{const a=liste().map(m=>m.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const k=a.findIndex(x=>Son.pret(x));if(k>0)[a[0],a[k]]=[a[k],a[0]];return a};
 const lettre=p=>p>=95?'S':p>=85?'A':p>=70?'B':p>=50?'C':'D';
@@ -35,7 +35,7 @@ function termine(fini){ if(!G)return;const moi=G,o=solde(fini),p=Math.round(100*
  $('fTitre').textContent=defi?(o.ok?'Défi réussi !':'Défi manqué'):M==='infini'?'Fin de la course':!fini?'Fin de partie':G.tour===3?'Perfection !':G.tour?`${G.tour} couronne${G.tour>1?'s':''} !`:'Morceau terminé !';
  $('fQuoi').textContent=M==='infini'?`Mode infini, ${NIV[G.dif].nom}`:`${G.m.nom}, ${M==='detente'?'détente':NIV[G.dif].nom}`;
  $('gFin').style.display=M==='parcours'?'':'none';rangs($('gFin'),G.eto,G.cou); $('fRecord').textContent=o.rec?'Nouveau record !':'';
- $('fStats').innerHTML=(M==='infini'?[[score(G.touches),'tuiles'],['×'+G.taux.toFixed(2).replace('.',','),'vitesse'],[G.seg+1,G.seg?'passages':'passage'],[G.maxS,'série']]:[[fini||p?p+' %':'0 %',te().ps],[G.maxS,'série'],[G.touches,'tuiles'],[fini?lettre(p):Math.round(avance()*100)+' %',fini?'note':'parcouru']]).map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+ $('fStats').innerHTML=(M==='infini'?[[score(G.touches),'tuiles'],['×'+G.taux.toFixed(2).replace('.',','),'vitesse'],[G.seg+1,G.seg?'passages':'passage'],[G.maxS,'série']]:[[fini||p?p+' %':'0 %',te().ps],[G.maxS,'série'],[G.touches,'tuiles'],[fini?lettre(p):Math.round(avance()*100)+' %',fini?'lettre':'parcouru']]).map(([a,b])=>`<div${b==='lettre'?' class="lien" role="button"':''}><b>${a}</b><span>${b}</span></div>`).join('');
  const n=o.ap;$('fXp').innerHTML=`<div><span>Niveau ${n.n}, ${n.nom}</span><span>+ ${score(o.xp)} points</span></div><div class="barre"><i style="width:${o.ap.n>o.av.n?0:100*o.av.x/o.av.b}%;transition:width .9s .4s"></i></div>`;requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=$('fXp').querySelector('i');if(i)i.style.width=100*n.x/n.b+'%'}));
  $('fNeuf').innerHTML=o.neuf.map(([i,t],k)=>`<div class="neuf1" style="animation-delay:${.5+k*.18}s">${I(ICO[i])}<span></span></div>`).join('');[...$('fNeuf').querySelectorAll('span')].forEach((e,k)=>e.textContent=o.neuf[k][1]);
  // trop tôt ou trop tard : on le dit, avec le remède
@@ -125,6 +125,18 @@ let invite=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();in
 $('ajout').onclick=()=>{ if(invite){invite.prompt();invite=null;return}
  const img='<img src="icons/icon-180.png" alt="">',E=iOS||!/Android/.test(navigator.userAgent)?[[I(ICO.partage),'Dans Safari, touche Partager. Si tu ne le vois pas, il est derrière les trois points.'],[I(ICO.plus),"Choisis « Sur l'écran d'accueil »."],[img,"Laisse « Ouvrir comme app web » activé si l'option s'affiche, puis touche Ajouter."]]:[[I(ICO.points),'Dans Chrome, ouvre le menu, les trois points en haut à droite.'],[I(ICO.plus),"Choisis « Ajouter à l'écran d'accueil »."],[img,'Confirme : Valentune arrive avec son icône.']];
  $('etapes').innerHTML=E.map(([i,t])=>`<div class="etape"><i>${i}</i><span>${t}</span></div>`).join('');$('noteAjout').textContent=cadre?"Le raccourci fonctionnera une fois le jeu en ligne à sa propre adresse. Ici, c'est un aperçu.":"Ajoute-le avant de jouer : les scores de l'icône sont séparés de ceux du navigateur.";$('fAjout').classList.add('on') };
+
+/* ---------- comment on marque des points : les vraies règles du jeu, avec les mots choisis par le joueur ---------- */
+function ouvrePoints(){const n=te().note,c=['#1a7fd0','#d4249a','#7a2af0'],L=[['S','95 %'],['A','85 %'],['B','70 %'],['C','50 %'],['D','moins']],l=(t,b)=>`<div><span>${t}</span>${b}</div>`;
+ $('pCorps').innerHTML=`<h3>La lettre</h3><p>C'est ta part de « ${te().p} » quand tu vas au bout d'un morceau.</p><div class="lettres">${L.map(([a,b])=>`<div class="${a}"><b>${a}</b>${b}</div>`).join('')}</div><p class="note">Ta meilleure lettre reste sur la pochette. Il y en a une par difficulté : Facile, Normal et Expert.</p>
+ <h3>Les points</h3><div class="pts">${[2,1,0].map(q=>l(`<i style="color:${c[q]}">${n[q].replace(/\s*!$/,'')}</i>${['<br>Un peu trop tôt ou trop tard.','<br>Presque sur la ligne.','<br>La ligne traverse la tuile.'][q]}`,`<b>${[40,70,100][q]}</b>`)).join('')}${l(`<i>Série</i><br>Chaque « ${te().p} » d'affilée rapporte 1 point de plus que le précédent. Un autre mot, et la série repart de zéro.`,'<b>+ 50 max</b>')}${l('<i>Tuile longue</i><br>Garde le doigt dessus pour remplir la jauge.','<b>+ 100</b>')}</div>
+ <h3>Étoiles et couronnes</h3><div class="pts">${l("<i>3 étoiles</i><br>Une à chaque tiers du morceau. Elles ouvrent les morceaux suivants.",`<span class="e">${ETOILE}</span>`)}${l('<i>3 couronnes</i><br>Après la fin, la musique repart plus vite. Une couronne par tour réussi, et tes points comptent double, triple, puis quadruple.','<b>× 2 3 4</b>')}</div>
+ <h3>Ton niveau</h3><p>Chaque tuile te fait grandir. Les nouvelles étoiles, les couronnes, les défis et les succès rapportent le plus. En montant de niveau, tu gagnes de nouvelles couleurs de tuiles.</p>`;
+ for(const f of document.querySelectorAll('.feuille.on'))f.classList.remove('on');$('fPoints').classList.add('on');$('fPoints').firstElementChild.scrollTop=0;Son.ctx&&Son.toc(2400,.07)}
+for(const b of document.querySelectorAll('[data-points]'))b.onclick=ouvrePoints;
+// toucher la lettre d'une pochette, ou la note de fin de partie, ouvre la même page
+cartes.addEventListener('click',e=>{const m=e.target.closest('.med');if(m&&!m.classList.contains('neuf')&&m.parentNode.classList.contains('ici')){e.stopPropagation();ouvrePoints()}},true);
+$('fStats').addEventListener('click',e=>{if(e.target.closest('.lien'))ouvrePoints()});
 
 /* ---------- logo : Valentine devient Valentune ---------- */
 const Logo={},LET=[...'VALENTINE'],TUNE=[...'TUNE'],NT=[71,73,74,76];let secret=0,logoFait=false;
